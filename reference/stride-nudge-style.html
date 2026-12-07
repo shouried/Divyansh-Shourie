@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stride — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff;
+    --grid:#ececec;
+    --ink:#111111;
+    --ink-soft:#555555;
+    --ink-faint:#8a8a8a;
+    --blue:#5EC1EA;
+    --yellow:#EAB43C;
+    --pink:#D32E56;
+    --cream:#F0DFA8;
+    --rule:#e2e2e2;
+    --f-display:'Archivo Black', sans-serif;
+    --f-body:'Inter', sans-serif;
+    --f-mono:'JetBrains Mono', monospace;
+    --f-hand:'Caveat', cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/100% 200px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/200px 100%,
+      var(--paper);
+    color:var(--ink); font-family:var(--f-body); line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 40px;}
+  .narrow{max-width:760px;}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;background:var(--paper);
+    border-bottom:1px solid var(--ink);display:flex;align-items:stretch;
+  }
+  nav .home{background:var(--blue);padding:16px 26px;font-family:var(--f-mono);font-weight:600;font-size:14px;letter-spacing:.04em;}
+  nav .item{padding:16px 24px;font-family:var(--f-mono);font-weight:500;font-size:14px;letter-spacing:.04em;color:var(--ink);text-decoration:none;display:flex;align-items:center;}
+  nav .spacer{flex:1;}
+  nav .contact{margin:10px 16px 10px 0;border:2px solid var(--ink);padding:8px 20px;font-family:var(--f-mono);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;}
+
+  /* SECTION NAV RAIL */
+  .rail{
+    position:sticky;top:56px;z-index:40;background:var(--paper);
+    border-bottom:1px solid var(--rule);
+  }
+  .rail-inner{display:flex;gap:0;max-width:1180px;margin:0 auto;padding:0 40px;overflow-x:auto;}
+  .rail a{
+    font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-faint);text-decoration:none;padding:14px 20px;white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  .rail a:hover{color:var(--ink);border-bottom-color:var(--ink);}
+
+  /* HERO */
+  .hero{padding:80px 0 40px;}
+  .date{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+  .date .dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+  h1{
+    font-family:var(--f-display);font-size:clamp(34px,5.4vw,68px);line-height:1.02;
+    letter-spacing:-.02em;text-transform:uppercase;max-width:15ch;margin-bottom:0;
+  }
+  .kill-line{color:var(--pink);}
+  .hero .sub{font-size:19px;color:var(--ink-soft);max-width:640px;margin-top:32px;}
+
+  .tags{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;}
+  .tag{
+    background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:13px;
+    letter-spacing:.05em;padding:9px 18px;position:relative;
+  }
+  .tag::before{content:'';position:absolute;top:0;right:-1px;width:14px;height:9px;background:var(--paper);clip-path:polygon(100% 0,0 0,100% 100%);}
+
+  /* META STRIP */
+  .meta{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border:2px solid var(--ink);margin-top:52px;background:var(--paper);
+  }
+  .meta > div{padding:24px 26px;border-right:2px solid var(--ink);}
+  .meta > div:last-child{border-right:none;background:var(--cream);}
+  .meta .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:10px;}
+  .meta .v{font-family:var(--f-display);font-size:15px;line-height:1.35;text-transform:uppercase;}
+  .meta .v small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;text-transform:none;color:var(--ink-soft);margin-top:4px;letter-spacing:0;}
+
+  .loom{
+    margin-top:26px;display:inline-flex;align-items:center;gap:12px;
+    border:2px solid var(--ink);padding:12px 22px;font-family:var(--f-mono);font-size:13px;
+  }
+  .loom .play{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:12px solid var(--ink);}
+
+  /* SECTIONS */
+  section.block{padding:76px 0;}
+  .eyebrow{
+    font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:16px;display:block;
+  }
+  h2{font-family:var(--f-display);font-size:clamp(26px,3.4vw,42px);line-height:1.08;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:26px;}
+  p.body{font-size:17.5px;color:var(--ink-soft);margin-bottom:18px;}
+  p.body strong{color:var(--ink);}
+
+  /* highlighter emphasis — template signature */
+  .marker{
+    display:inline;background:var(--cream);padding:2px 6px;
+    box-decoration-break:clone;-webkit-box-decoration-break:clone;color:var(--ink);font-weight:600;
+  }
+  .stat-line{
+    font-family:var(--f-display);font-size:clamp(21px,2.7vw,30px);line-height:1.25;
+    text-transform:uppercase;margin:40px 0;max-width:20ch;
+  }
+
+  /* IMAGE SLOT */
+  .shot{
+    border:2px solid var(--ink);background:
+      repeating-linear-gradient(135deg,#f6f6f6 0 12px,#fff 12px 24px);
+    min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;text-align:center;padding:30px;margin:44px 0;position:relative;
+  }
+  .shot::after{
+    content:'IMAGE.JPG';position:absolute;top:14px;right:14px;background:var(--ink);color:var(--paper);
+    font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;padding:5px 12px;
+  }
+  .shot .corner{position:absolute;width:11px;height:11px;border:2px solid var(--ink);background:var(--paper);}
+  .shot .c1{top:-6px;left:-6px;} .shot .c2{top:-6px;right:-6px;}
+  .shot .c3{bottom:-6px;left:-6px;} .shot .c4{bottom:-6px;right:-6px;}
+  .shot .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
+  .shot .d{font-size:14.5px;color:var(--ink-faint);max-width:480px;}
+  .shot.tall{min-height:460px;}
+  .shot.short{min-height:220px;}
+
+  /* CONSTRAINTS */
+  .ruled{border-top:2px solid var(--ink);margin-top:36px;}
+  .ruled-row{
+    display:grid;grid-template-columns:180px 1fr;gap:32px;
+    padding:26px 0;border-bottom:1px solid var(--rule);align-items:start;
+  }
+  .ruled-row .flag{
+    font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--pink);
+  }
+  .ruled-row.keep .flag{color:var(--ink);}
+  .ruled-row h3{font-family:var(--f-display);font-size:19px;text-transform:uppercase;margin-bottom:8px;}
+  .ruled-row.strike h3{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:3px;}
+  .ruled-row p{font-size:16px;color:var(--ink-soft);}
+  .ruled-last{
+    background:var(--blue);border:2px solid var(--ink);padding:32px 34px;margin-top:34px;
+  }
+  .ruled-last h3{font-family:var(--f-display);font-size:clamp(19px,2.3vw,26px);text-transform:uppercase;line-height:1.2;}
+
+  /* PULL QUOTE */
+  .pull{
+    border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);
+    padding:44px 0;margin:52px 0;
+  }
+  .pull q{
+    font-family:var(--f-display);font-size:clamp(26px,4vw,46px);line-height:1.1;
+    text-transform:uppercase;quotes:none;display:block;
+  }
+
+  /* FEATURES */
+  .feat{padding:44px 0;border-top:1px solid var(--rule);}
+  .feat:first-of-type{border-top:none;}
+  .feat h3{font-family:var(--f-display);font-size:22px;text-transform:uppercase;margin-bottom:14px;}
+  .aside{
+    border-left:4px solid var(--blue);padding:14px 0 14px 20px;margin-top:18px;
+    font-size:15.5px;color:var(--ink-soft);
+  }
+
+  /* ATTEMPT FOLDERS */
+  .folder{margin-bottom:26px;}
+  .folder .tab{
+    display:inline-block;font-family:var(--f-mono);font-size:13px;letter-spacing:.06em;
+    padding:10px 30px 10px 22px;color:var(--paper);position:relative;
+  }
+  .folder .tab::after{content:'';position:absolute;top:0;right:-14px;width:28px;height:100%;background:inherit;clip-path:polygon(0 0,50% 0,100% 100%,0 100%);}
+  .folder .body-box{border:2px solid var(--ink);padding:30px 32px;background:var(--paper);}
+  .folder.fail .tab{background:var(--pink);}
+  .folder.fail .body-box{border-color:var(--pink);}
+  .folder.win .tab{background:var(--ink);}
+  .folder h3{font-family:var(--f-display);font-size:20px;text-transform:uppercase;margin-bottom:14px;}
+  .folder.fail h3{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:3px;}
+  .verdict{
+    font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--pink);margin:20px 0 6px;padding-top:18px;border-top:1px dashed var(--pink);
+  }
+  .folder.win .verdict{color:var(--ink);border-top-color:var(--ink);}
+
+  /* LOST */
+  .lost-card{border:2px solid var(--ink);padding:32px 34px;margin-bottom:22px;}
+  .lost-card .stamp{
+    display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;border:2px solid var(--pink);color:var(--pink);padding:5px 12px;margin-bottom:16px;
+  }
+  .lost-card h3{font-family:var(--f-display);font-size:22px;text-transform:uppercase;margin-bottom:14px;}
+
+  /* IMPACT */
+  .impact{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);}
+  .impact > div{padding:34px 28px;border-right:2px solid var(--ink);}
+  .impact > div:last-child{border-right:none;}
+  .impact .big{font-family:var(--f-display);font-size:clamp(28px,3.6vw,44px);text-transform:uppercase;line-height:1;margin-bottom:12px;}
+  .impact .d{font-size:15px;color:var(--ink-soft);}
+  .impact > div:nth-child(1){background:var(--blue);}
+  .impact > div:nth-child(2){background:var(--cream);}
+  .impact > div:nth-child(3){background:var(--yellow);}
+  .confidential{
+    font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);
+    border:1px dashed var(--ink-faint);padding:12px 18px;display:inline-block;margin-bottom:26px;
+  }
+
+  /* REFLECTION */
+  .ref{display:grid;grid-template-columns:64px 1fr;gap:26px;padding:30px 0;border-top:1px solid var(--rule);}
+  .ref:first-of-type{border-top:2px solid var(--ink);}
+  .ref .n{font-family:var(--f-display);font-size:30px;color:var(--ink-faint);}
+  .ref h3{font-family:var(--f-display);font-size:19px;text-transform:uppercase;margin-bottom:10px;line-height:1.2;}
+  .ref p{font-size:16.5px;color:var(--ink-soft);}
+
+  /* OPEN FLAG */
+  .open{
+    border:2px dashed var(--pink);background:#fdf2f4;padding:20px 24px;margin:30px 0;
+    font-size:15px;color:var(--ink-soft);
+  }
+  .open strong{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);margin-bottom:8px;}
+
+  /* NEXT */
+  .next{border-top:2px solid var(--ink);padding:70px 0 100px;text-align:center;}
+  .next .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:14px;}
+  .next h2{margin-bottom:26px;}
+  .next .links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .next .links a{border:2px solid var(--ink);padding:10px 24px;font-family:var(--f-mono);font-size:13px;text-decoration:none;color:var(--ink);}
+
+  .hand{font-family:var(--f-hand);font-size:26px;color:var(--ink);transform:rotate(-2deg);display:inline-block;margin-bottom:6px;}
+
+  @media(max-width:820px){
+    .wrap{padding:0 22px;}
+    .meta{grid-template-columns:1fr 1fr;}
+    .meta > div{border-bottom:2px solid var(--ink);}
+    .impact{grid-template-columns:1fr;}
+    .impact > div{border-right:none;border-bottom:2px solid var(--ink);}
+    .ruled-row{grid-template-columns:1fr;gap:10px;}
+    .rail-inner{padding:0 22px;}
+    nav .item{display:none;}
+    section.block{padding:52px 0;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="home">■ HOME</div>
+  <a class="item" href="#">✳ ABOUT</a>
+  <a class="item" href="#">▤ CASE STUDY</a>
+  <a class="item" href="#">▟ PLAYGROUND</a>
+  <div class="spacer"></div>
+  <div class="contact">♥ CONTACT</div>
+</nav>
+
+<div class="rail">
+  <div class="rail-inner">
+    <a href="#overview">Overview</a>
+    <a href="#situation">Situation</a>
+    <a href="#problem">Problem</a>
+    <a href="#against">Constraints</a>
+    <a href="#reframe">Reframe</a>
+    <a href="#built">Built</a>
+    <a href="#failed">What Failed</a>
+    <a href="#lost">Hard Call</a>
+    <a href="#impact">Impact</a>
+    <a href="#reflection">Reflection</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+  <div class="wrap">
+    <div class="date"><span class="dot"></span>CASE STUDY — STRIDE</div>
+    <h1><span class="kill-line">No previews.<br>No rebuild.</span><br>Onboarding for 3,000+ businesses and 10M+ visitors a year.</h1>
+    <p class="sub">Stride (formerly CentralApp) was moving from sales-led onboarding — a human on every call — to self-service. I led product design on the rebuild: sole designer with three engineers and the founder, on a live product where nothing could be thrown away and most of the engagement patterns I'd normally reach for were off the table.</p>
+
+    <div class="tags">
+      <span class="tag">SAAS</span>
+      <span class="tag">LIVE PRODUCT</span>
+      <span class="tag">SELF-SERVE PIVOT</span>
+    </div>
+
+    <div class="meta">
+      <div><span class="k">Role</span><span class="v">Design Lead<small>Sole designer</small></span></div>
+      <div><span class="k">Team</span><span class="v">4 People<small>2 FE · 1 BE · founder</small></span></div>
+      <div><span class="k">Timeline</span><span class="v">Dec — May<small>onboarding → rollout</small></span></div>
+      <div><span class="k">Scope</span><span class="v">Onboarding<small>design system · flows · screens</small></span></div>
+    </div>
+
+    <div class="loom"><span class="play"></span> 90-SECOND WALKTHROUGH</div>
+
+    <div class="shot tall">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="lbl">Hero — new onboarding</div>
+      <div class="d">Strongest "after" screen, mobile frame. A short recording of the new flow completing on a phone is better still.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TLDR -->
+<section class="block">
+  <div class="wrap narrow">
+    <span class="eyebrow">TL;DR</span>
+    <p class="body">Stride's onboarding worked because a salesperson walked every business through it. That doesn't scale, and the company was pivoting to self-service — so the interface had to absorb everything the human used to do.</p>
+    <div class="stat-line">I couldn't rebuild from scratch, and I lost the two patterns I wanted most. What was left was <span class="marker">structure</span>.</div>
+  </div>
+</section>
+
+<!-- SITUATION -->
+<section class="block" id="situation">
+  <div class="wrap narrow">
+    <span class="eyebrow">01 — The situation</span>
+    <h2>A human on every call</h2>
+    <p class="body">Stride serves small European businesses — restaurants, shops, salons — with websites and online marketing. Every new business was onboarded by a person: a sales or customer executive walked them through setup on a call, or gathered their information and filled it in internally. That works until you want to grow.</p>
+    <p class="body">The company moved to self-service to free the sales team and serve businesses too small to justify a call. <strong>I was brought in after that decision was made</strong> — I didn't choose the direction, I owned carrying it out.</p>
+    <p class="body">To understand what the interface would have to absorb, I worked through more than fifteen competitor sign-up flows and spent significant time with the founder — also the technical lead — pulling apart what our own flow quietly assumed a human would be present for.</p>
+    <div class="stat-line">This wasn't a blank page. Thousands of businesses were <span class="marker">already using it</span>.</div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="block" id="problem">
+  <div class="wrap narrow">
+    <span class="eyebrow">02 — The problem</span>
+    <h2>Nothing happened if you skipped it</h2>
+    <p class="body">The obvious problem was that onboarding needed a human. The more interesting one showed up underneath it.</p>
+    <p class="body">Onboarding ran in three sub-flows: company creation, onboarding proper, and publish. After the sales call ended, users still had to complete a checklist of required inputs — roughly a dozen fields covering legal information, verifications, social links, branding assets. <strong>Almost nobody did.</strong></p>
+    <p class="body">The reason wasn't laziness or bad copy. You could bypass the entire checklist and publish anyway. So incomplete websites went live, and the cleanup came back as support back-and-forth with the team — the exact human cost self-service was supposed to remove.</p>
+    <div class="stat-line">The checklist had <span class="marker">no consequence</span> attached to it. That was the actual design problem.</div>
+
+    <div class="shot">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="lbl">Before — the old flow</div>
+      <div class="d">Original form with five required fields stacked, plus the checklist state showing required fields left unfilled.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSTRAINTS -->
+<section class="block" id="against">
+  <div class="wrap narrow">
+    <span class="eyebrow">03 — Constraints</span>
+    <h2>What I was designing against</h2>
+    <p class="body">Before any solution — here's what was ruled out. The constraints shaped this design far more than any best practice did.</p>
+
+    <div class="ruled">
+      <div class="ruled-row keep">
+        <div class="flag">The users</div>
+        <div><h3>~90% on phones, not technical</h3><p>Shop and restaurant owners on small screens, working between other tasks. Not designers, not founders.</p></div>
+      </div>
+      <div class="ruled-row strike">
+        <div class="flag">✕ Ruled out</div>
+        <div><h3>Live previews</h3><p>I pushed hard for showing the website update as users picked a theme — industry standard, and the clearest way to make setup feel worthwhile. Rejected: previews aren't practical on mobile, and scarce engineering bandwidth wasn't going to a pattern most users would never see. I argued that users of competing platforms still get it on desktop and it sets expectations. <strong>I lost.</strong></p></div>
+      </div>
+      <div class="ruled-row strike">
+        <div class="flag">✕ Ruled out</div>
+        <div><h3>Gamification</h3><p>Progress bars, streaks, animation — the playbook for making a long flow feel light. Cut for engineering bandwidth and the cost of reworking existing code.</p></div>
+      </div>
+      <div class="ruled-row strike">
+        <div class="flag">✕ Ruled out</div>
+        <div><h3>Rebuilding from scratch</h3><p>Live product, live users, ship-in-parts. Every change had to be an upgrade to something that already existed.</p></div>
+      </div>
+      <div class="ruled-row keep">
+        <div class="flag">Constraint</div>
+        <div><h3>Three languages at once</h3><p>English, French, German simultaneously. A label that fits in one overflows in another — which quietly constrained every element I could use.</p></div>
+      </div>
+    </div>
+
+    <div class="ruled-last">
+      <h3>What's left: sequencing, information architecture, and knowing when to interrupt someone.</h3>
+    </div>
+  </div>
+</section>
+
+<!-- REFRAME -->
+<section class="block" id="reframe">
+  <div class="wrap narrow">
+    <span class="eyebrow">04 — The reframe</span>
+    <h2>What everyone gets wrong about onboarding</h2>
+    <p class="body">Every article, every best-practice doc, every competitor flow I studied — more than fifteen — points the same direction: fewer steps, less friction, get the user through as fast as possible.</p>
+
+    <div class="pull"><q>That advice was wrong for my users.</q></div>
+
+    <p class="body">Business owners setting up their own website weren't looking for the fastest possible exit. They were doing something that mattered to their business, and they were willing to spend real time on it — <strong>as long as the time felt like it was going somewhere.</strong> What made them quit wasn't length. It was a screen with five required fields and no sense of what any of them were for.</p>
+    <p class="body">So I stopped optimising for fewer steps and started optimising for <span class="marker">momentum</span>. A longer flow that feels like a sequence of small wins beats a short one that feels like a form.</p>
+
+    <div class="open"><strong>Open — needs sourcing</strong>This claim is asserted, not evidenced. One sentence tying it to something concrete from your research turns it from an opinion into a finding. It's the intellectual centre of the case study and the worst place on the page to be unsupported.</div>
+  </div>
+</section>
+
+<!-- BUILT -->
+<section class="block" id="built">
+  <div class="wrap narrow">
+    <span class="eyebrow">05 — The redesign</span>
+    <h2>What I built</h2>
+
+    <div class="feat">
+      <h3>One decision per screen</h3>
+      <p class="body">The decision I'm most confident about. Given who these users were and how much information the product genuinely needed, stacking choices was the fastest way to exhaust someone. Each screen asks for one thing, so every tap forward is a completed thought — a checkpoint, not another row in a form.</p>
+      <div class="aside">Getting agreement took time. The founder evaluated tech-first while I argued experience-first. Early on my ideas were rejected outright — I was pitching intent instead of showing output. So I brought everything visual, including the ideas I didn't rate, until there was nothing left to interpret. Build time went up, revisions dropped, decisions landed faster.</div>
+      <div class="shot">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="lbl">Before / after — the key comparison</div>
+        <div class="d">Old multi-field form vs. new single-decision screen, mobile frames. Most important image on the page.</div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <h3>Progress you can feel, without a progress bar</h3>
+      <p class="body">No animation, no gamified progress — so structure had to do that work. Small, obviously-completable steps, each one visibly moving the site closer to real. Users see their answers producing something, not disappearing into data collection.</p>
+      <div class="shot short">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="lbl">Flow sequence</div>
+        <div class="d">3–4 consecutive new screens, or a short mobile recording.</div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <h3>One blocker, at exactly one moment</h3>
+      <p class="body">The fix for the real problem. Instead of demanding complete information up front — impossible for a shop owner without a logo file on hand — users move through the product freely, leave onboarding, use what's available, and resume from the dashboard any time. The requirement appears at a single point: <strong>publishing.</strong> You cannot put an incomplete website live.</p>
+      <p class="body">That one change gave the checklist the consequence it never had, without adding friction anywhere else.</p>
+      <div class="shot short">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="lbl">The publish gate</div>
+        <div class="d">Gated publish state paired with the resumable dashboard entry — the freedom and the gate are one decision.</div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <h3>Pre-filled suggestions, three-language-safe</h3>
+      <p class="body">Wherever the product could make a reasonable guess, it did — reducing typing and, more importantly, deciding. Every UI choice had to survive English, French, and German without breaking layout, which ruled out tighter components in favour of ones that flex.</p>
+      <div class="shot short">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="lbl">Same screen, three languages</div>
+        <div class="d">A differentiator very few portfolio case studies can show. Costs one screenshot.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAILED -->
+<section class="block" id="failed">
+  <div class="wrap narrow">
+    <span class="eyebrow">06 — What didn't work</span>
+    <h2>Three attempts at one button</h2>
+    <p class="body">We kept the option to talk to a human — taking it away would have punished exactly the users who needed the most help. The question was where to put that choice. It seemed trivial. It took three attempts.</p>
+
+    <div class="folder fail" style="margin-top:36px;">
+      <span class="tab">ATTEMPT 01</span>
+      <div class="body-box">
+        <h3>Right after company creation</h3>
+        <p class="body" style="margin-bottom:0;">Ask early, so only users who want to self-serve continue into the long flow, and everyone else books a call before investing time.</p>
+        <div class="verdict">Why it failed</div>
+        <p class="body" style="margin-bottom:0;">Users had only seen a short, easy first step. Setup looked simple, so they declined the call — then hit the genuinely hard parts with no help in reach.</p>
+      </div>
+    </div>
+
+    <div class="folder fail">
+      <span class="tab">ATTEMPT 02</span>
+      <div class="body-box">
+        <h3>Near the end of the second sub-flow</h3>
+        <p class="body" style="margin-bottom:0;">By then users have seen enough of the real work to make an informed choice, and it's a natural checkpoint.</p>
+        <div class="verdict">Why it failed</div>
+        <p class="body" style="margin-bottom:0;">By then the users who needed help had already dropped off. We were offering a lifeline to the people who'd made it to shore.</p>
+      </div>
+    </div>
+
+    <div class="folder win">
+      <span class="tab">✓ WHAT WORKED</span>
+      <div class="body-box">
+        <h3>Not a screen at all</h3>
+        <p class="body" style="margin-bottom:0;">Two opposite placements, same result. The mistake was treating "talk to a human" as a step in a sequence. Needing help isn't a stage of onboarding — it happens at an unpredictable moment, different for every user. I made it omnipresent: available throughout the flow, reachable the instant someone feels stuck, at no cost to users who never need it.</p>
+        <div class="verdict">The fix</div>
+        <div class="stat-line" style="margin:8px 0 0;">Not a better placement. The recognition that <span class="marker">placement was the wrong question</span>.</div>
+      </div>
+    </div>
+
+    <div class="open"><strong>Open — needs your diagnostic method</strong>Each attempt says why it failed, not how you knew. Drop-off at a specific step? Support escalations? Users reaching out mid-flow? One clause per attempt closes this — it's the difference between documented iteration and remembered intuition.</div>
+
+    <div class="shot">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="lbl">The three attempts — diagram</div>
+      <div class="d">Flow diagram: screen early, screen late, persistent element. Best diagram opportunity in the case study.</div>
+    </div>
+  </div>
+</section>
+
+<!-- LOST -->
+<section class="block" id="lost">
+  <div class="wrap narrow">
+    <span class="eyebrow">07 — The hard call</span>
+    <h2>What I didn't get to build</h2>
+
+    <div class="lost-card">
+      <span class="stamp">Pushed for it · Lost</span>
+      <h3>Live previews</h3>
+      <p class="body">I made the case more than once: it's what every comparable platform does, it's the clearest way to show a user their effort is producing something real, and users of those platforms encounter it on desktop even if they mostly work on mobile. The counter-argument was practical and, on its own terms, fair — with ~90% of users on phones and a three-person engineering team, building a pattern most people would never see wasn't a defensible use of bandwidth.</p>
+      <p class="body" style="margin-bottom:0;">What it cost: the preview wasn't a feature, it was <strong>the structural premise for how onboarding screens would be laid out.</strong> Losing it meant solving the entire engagement problem through UX alone — sequencing, hierarchy, copy — with no visual payoff to lean on. Much of the redesign above exists because that option was gone.</p>
+    </div>
+
+    <div class="lost-card">
+      <span class="stamp">Cut for bandwidth</span>
+      <h3>Gamification</h3>
+      <p class="body" style="margin-bottom:0;">Progress mechanics, streaks, animated feedback. Cut for engineering bandwidth and the cost of touching legacy code. Same consequence: no shortcuts to making a long flow feel light.</p>
+    </div>
+
+    <div class="stat-line">When you can't make a flow <span class="marker">feel</span> short, you have to make it actually make sense.</div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="block" id="impact">
+  <div class="wrap narrow">
+    <span class="eyebrow">08 — Outcomes</span>
+    <h2>What happened</h2>
+    <div class="confidential">Specific metrics are covered by confidentiality. Structural outcomes below.</div>
+
+    <div class="impact">
+      <div><div class="big">Reused</div><div class="d">The one-decision-per-screen structure became the model for other flows, including an internal branding flow reworked to match.</div></div>
+      <div><div class="big">Gated</div><div class="d">Incomplete websites stopped going live, removing a recurring category of support back-and-forth.</div></div>
+      <div><div class="big">Freed</div><div class="d">Onboarding stopped requiring a human by default — the point of the pivot — while keeping one available for anyone who wanted it.</div></div>
+    </div>
+
+    <div class="open"><strong>Open — thinnest section on the page</strong>Three additions would fix it without needing metrics: which specific flow reused the pattern and whose call it was, one concrete thing sales or support stopped doing, and any usability testing you ran. Testing results are your own research output and almost certainly outside company confidentiality.</div>
+  </div>
+</section>
+
+<!-- REFLECTION -->
+<section class="block" id="reflection">
+  <div class="wrap narrow">
+    <span class="eyebrow">09 — Reflection</span>
+    <span class="hand">what I'd tell myself now</span>
+    <h2>Reflection</h2>
+
+    <div class="ref"><div class="n">01</div><div><h3>Best practice is a starting point, not an answer</h3><p>Fifteen competitor flows and every article said the same thing: shorten it. My users wanted the opposite — length was fine, opacity wasn't. Design advice is written for an average user who doesn't exist.</p></div></div>
+    <div class="ref"><div class="n">02</div><div><h3>When the tool you want gets taken away, check whether you needed it</h3><p>Losing previews felt like losing the project's spine. It forced me to solve engagement through sequencing and hierarchy instead of visual feedback — and the result is more durable for it, because it doesn't depend on a device capability or an animation budget I was never going to get.</p></div></div>
+    <div class="ref"><div class="n">03</div><div><h3>Placement problems are often existence problems</h3><p>Moving the help option early failed, moving it late failed, and the two failures had opposite causes — which is the tell. When two opposite fixes break the same way, the assumption they share is the thing that's wrong.</p></div></div>
+    <div class="ref"><div class="n">04</div><div><h3>Show the work, not the intent</h3><p>The fastest change I made wasn't to the product — it was to how I proposed things. Finished-looking output instead of described ideas turned a slow rejection loop into quick decisions. Ambiguity is expensive when the reviewer is thinking about implementation cost.</p></div></div>
+  </div>
+</section>
+
+<div class="next">
+  <div class="wrap">
+    <div class="lbl">Next case study</div>
+    <h2>Creatr — idea to product</h2>
+    <div class="links"><a href="#">EMAIL</a><a href="#">LINKEDIN</a><a href="#">RESUME</a></div>
+  </div>
+</div>
+
+</body>
+</html>
