@@ -9,6 +9,7 @@ import { ScrollSteps } from "@/components/work/scroll-steps";
 import { PainArt } from "@/components/work/pain-art";
 import { LaunchCard } from "@/components/work/launch-card";
 import { Snapshots } from "@/components/work/snapshots";
+import { RegionsMap } from "@/components/work/regions-map";
 
 /** The prompt-style eyebrow the case studies are written with. */
 function Eyebrow({ children }: { children: string }) {
@@ -539,6 +540,7 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
               ))}
             </Reveal>
           )}
+          {block.regions && <RegionsMap regions={block.regions} />}
           {block.outcomes && (
             <Reveal as="ul" stagger={0.08} className="mt-10 grid gap-5 md:grid-cols-3">
               {block.outcomes.map((o) => (

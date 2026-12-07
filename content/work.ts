@@ -40,6 +40,20 @@ export type Snapshot = {
   shape?: "landscape" | "portrait" | "square" | "wide";
 };
 
+export type Region = { code: string; name: string };
+
+export type Regions = {
+  label: string;
+  /** Live before the change, already lit when the map arrives. */
+  before: Region[];
+  /** Opened after it, one at a time, in this order. */
+  opened: Region[];
+  /** Committed but not live yet. */
+  pipeline: Region[];
+  statement: string;
+  caption?: string;
+};
+
 export type Block =
   | {
       type: "text";
@@ -159,6 +173,8 @@ export type Block =
       heading: string;
       intro?: string;
       stats: { value: string; label: string }[];
+      /** The rollout map: countries by grid code (see components/work/europe-grid.ts). */
+      regions?: Regions;
       outcomes?: { title: string; body: string }[];
       link?: { label: string; href: string };
     }
@@ -422,10 +438,21 @@ export const projects: Project[] = [
         ],
         // From the designer's Drive; the two screen grabs are 2:1.
         photos: [
-          { src: "/work/creatr/room-01.jpg", hint: "the first flows, on the whiteboard" },
-          { src: "/work/creatr/room-02.jpg", hint: "a call with a client", shape: "wide" },
+          {
+            src: "/work/creatr/room-01.jpg",
+            hint: "the first flows, on the whiteboard",
+          },
+          {
+            src: "/work/creatr/room-02.jpg",
+            hint: "a call with a client",
+            shape: "wide",
+          },
           { src: "/work/creatr/room-03.jpg", hint: "the pipeline, sketched" },
-          { src: "/work/creatr/room-04.jpg", hint: "the team, deciding", shape: "wide" },
+          {
+            src: "/work/creatr/room-04.jpg",
+            hint: "the team, deciding",
+            shape: "wide",
+          },
         ],
       },
       {
@@ -738,6 +765,25 @@ export const projects: Project[] = [
         intro:
           "Specific metrics are covered by confidentiality. Structural outcomes below.",
         stats: [],
+        regions: {
+          label: "Regions live",
+          before: [
+            { code: "B", name: "Belgium" },
+            { code: "F", name: "France" },
+          ],
+          opened: [
+            { code: "N", name: "Netherlands" },
+            { code: "G", name: "Germany" },
+            { code: "S", name: "Spain" },
+            { code: "I", name: "Italy" },
+          ],
+          pipeline: [
+            { code: "C", name: "Switzerland" },
+            { code: "A", name: "Austria" },
+            { code: "P", name: "Portugal" },
+          ],
+          statement: "Once onboarding went self-serve, sales calls became optional.",
+        },
         outcomes: [
           {
             title: "Reused",
