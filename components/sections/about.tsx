@@ -41,12 +41,14 @@ export function About() {
 
           <div className="grid gap-10 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
             <Reveal>
-              <h3 className="label text-fg/55">Currently</h3>
+              <h3 className="label text-fg/55">Most recently</h3>
               <dl className="hairline mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t pt-4 text-sm">
                 <dt className="label">Role</dt>
                 <dd className="text-fg/85">
                   {site.current.role}, {site.current.company}
                 </dd>
+                <dt className="label">When</dt>
+                <dd className="text-fg/85">{site.current.years}</dd>
                 <dt className="label">Based in</dt>
                 <dd className="text-fg/85">{site.location}</dd>
                 <dt className="label">Local time</dt>

@@ -12,13 +12,15 @@ export const site = {
   phone: "+91 96259 55508",
   url: "https://divyanshshourie.site",
   description:
-    "Product designer with 4+ years taking digital products from 0 → growth. Founding Designer → Head of Product at Creatr (Accel-backed); now leading UX at Stride.",
+    "Product designer with 4+ years taking digital products from 0 → growth. Founding Designer → Head of Product at Creatr (Accel-backed); then Lead UX/UI Designer at Stride (2025 – 2026).",
   tagline: "I design the decision, build the system, and ship the thing.",
   /** The hero headline. Four words of what, not who — the name is in the header. */
   headline: { lead: "I design AI-native products from", accent: "zero to growth." },
+  /** Most recent role. Ended October 2026. */
   current: {
     company: "Stride",
     role: "Lead UX/UI Designer",
+    years: "Jul 2025 – Oct 2026",
     href: "https://stride-site.com/",
   },
   previous: {
