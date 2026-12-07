@@ -480,7 +480,7 @@ export const projects: Project[] = [
       rest: "Onboarding for 3,000+ businesses and 10M+ visitors a year.",
     },
     dek: "Stride (formerly CentralApp) was moving from sales-led onboarding (a human on every call) to self-service. I led product design on the rebuild: sole designer with three engineers and the founder, on a live product where nothing could be thrown away and most of the engagement patterns I'd normally reach for were off the table.",
-    year: "2025 – now",
+    year: "2025 – 2026",
     role: "Lead UX/UI Designer",
     badge: "Live product",
     pitch: [

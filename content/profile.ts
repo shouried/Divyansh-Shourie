@@ -114,7 +114,7 @@ export const trail: Stop[] = [
     href: "https://getcreatr.com/",
   },
   {
-    years: "Jul 2025 – now",
+    years: "Jul 2025 – Oct 2026",
     org: "Stride (CentralApp)",
     role: "Lead UX/UI Designer · contract",
     note: "Led the end-to-end website redesign; owned the dashboard from wireframes to final UI; redesigned onboarding across web and mobile for the move to self-service; built and scaled the design system; worked with engineering to close the design-to-dev gap.",
@@ -176,5 +176,11 @@ export const corners: Corner[] = [
   { src: "/about/riding.jpg", hint: "on the bike", x: 42, y: 8, rotate: -2 },
   { src: "/about/desk.jpg", hint: "the desk on a good day", x: 44, y: 46, rotate: 4 },
   { src: "/about/camp.jpg", hint: "at camp", x: 78, y: 4, rotate: -3, tall: true },
-  { src: "/about/ride-stop.jpg", hint: "a stop on a long ride", x: 66, y: 50, rotate: 6 },
+  {
+    src: "/about/ride-stop.jpg",
+    hint: "a stop on a long ride",
+    x: 66,
+    y: 50,
+    rotate: 6,
+  },
 ];
