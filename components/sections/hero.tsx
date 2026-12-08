@@ -216,7 +216,7 @@ export function Hero() {
               >
                 Creatr
               </a>{" "}
-              (Accel-backed, $1.2M seed); now leading UX at{" "}
+              (Accel-backed, $1.2M seed); then led UX at{" "}
               <a
                 href={site.current.href}
                 target="_blank"

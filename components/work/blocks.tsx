@@ -11,7 +11,7 @@ import { LaunchCard } from "@/components/work/launch-card";
 import { Snapshots } from "@/components/work/snapshots";
 import { Compare } from "@/components/work/compare";
 import { AttemptsTimeline } from "@/components/work/attempts-timeline";
-import { MarketsFigure } from "@/components/work/markets-figure";
+import { RegionsMap } from "@/components/work/regions-map";
 import { ProblemLoop } from "@/components/work/problem-loop";
 
 /** The prompt-style eyebrow the case studies are written with. */
@@ -576,9 +576,7 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
           {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
           <Heading name={block.id}>{block.heading}</Heading>
           <Paragraphs items={[block.lead]} className="mt-8" />
-          <Reveal y={36}>
-            <MarketsFigure regions={block.regions} />
-          </Reveal>
+          <RegionsMap regions={block.regions} />
           <Reveal
             as="ol"
             stagger={0.08}

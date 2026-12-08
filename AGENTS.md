@@ -32,7 +32,9 @@ components/
                         pain-art (animated line drawings for problem cards),
                         problem-loop (Creatr's "round and round" diagram),
                         compare (before/after slider), attempts-timeline,
-                        markets-figure (regions the company operates in),
+                        regions-map (Stride's rollout: 2 → 6 counter beside a
+                        dot-grid map of Western Europe, europe-grid.ts from
+                        scripts/europe-grid.mjs),
                         launch-card (Product Hunt medal + official badge),
                         snapshots (taped photo plates),
                         demo-video (a recorded walkthrough in the demo frame)
@@ -124,8 +126,10 @@ app/globals.css         tokens, utilities (label, display, gutter), cursor,
   divider follows the pointer, a hidden range input keeps it keyboard
   reachable); `attempts` draws each failed placement against the flow it sat
   in (`attempts-timeline.tsx`); `markets` is Stride's outcome, the regions
-  the company operates in (`markets-figure.tsx`) with why they are the
-  measure. A `hardcall` heading runs to `30ch`.
+  the company operates in (`regions-map.tsx`: on arrival the selection hops
+  from country to country as each opens and the counter ticks with it; the
+  markup is the final state) with why they are the measure. The countries
+  and their order were confirmed by the designer. A `hardcall` heading runs to `30ch`.
 - Bloq's `launch` block is the Product Hunt call to action: a medal drawn in
   the pain-art style (the rank ticks down to #7 on arrival) beside Product
   Hunt's own featured badge, an `<img>` served by them with the live upvote

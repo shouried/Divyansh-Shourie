@@ -601,9 +601,8 @@ html.js.intro-done [data-intro] {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-/* Arrivals once on screen: the answer's line draws across (attempts
-   timeline) and the region dots pop in (markets figure). Both set
-   [data-in] from an IntersectionObserver. */
+/* Arrival once on screen: the answer's line draws across (attempts
+   timeline, which sets [data-in] from an IntersectionObserver). */
 @media (prefers-reduced-motion: no-preference) {
   html.js .attempts-timeline .attempt-line {
     transform-origin: 0;
@@ -611,15 +610,6 @@ html.js.intro-done [data-intro] {
   }
   html.js .attempts-timeline:not([data-in]) .attempt-line {
     scale: 0 1;
-  }
-  html.js .markets .markets__node {
-    transition:
-      scale 0.7s var(--ease-out-expo),
-      opacity 0.5s ease;
-  }
-  html.js .markets:not([data-in]) .markets__node {
-    opacity: 0;
-    scale: 0.4;
   }
 }
 /* Problem-card drawings (components/work/pain-art.tsx). Each moves a

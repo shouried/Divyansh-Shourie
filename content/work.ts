@@ -26,8 +26,20 @@ export type Attempt = {
   won?: boolean;
 };
 
-/** Regions the company operates in: at the start, opened since, next. */
-export type Markets = { start: number; opened: number; pipeline: number };
+export type Region = { code: string; name: string };
+
+/** The rollout map: countries by grid code (see components/work/europe-grid.ts). */
+export type Regions = {
+  label: string;
+  /** Live before the change, already lit when the map arrives. */
+  before: Region[];
+  /** Opened after it, one at a time, in this order. */
+  opened: Region[];
+  /** Committed but not live yet. */
+  pipeline: Region[];
+  statement?: string;
+  caption?: string;
+};
 
 /** A screen recording in `public/`, with a still for before it plays. */
 export type Video = Shot & { poster: string; width: number; height: number };
@@ -200,7 +212,7 @@ export type Block =
       eyebrow?: string;
       heading: string;
       lead: string;
-      regions: Markets;
+      regions: Regions;
       why: { title: string; body: string }[];
       note?: string;
       outcomes?: { title: string; body: string }[];
@@ -531,7 +543,7 @@ export const projects: Project[] = [
       rest: "Onboarding for 3,000+ businesses and 10M+ visitors a year.",
     },
     dek: "Stride (formerly CentralApp) was moving from sales-led onboarding (a human on every call) to self-service. I led product design on the rebuild: sole designer with three engineers and the founder, on a live product where nothing could be thrown away and most of the engagement patterns I'd normally reach for were off the table.",
-    year: "2025 – now",
+    year: "2025 – 2026",
     role: "Lead UX/UI Designer",
     badge: "Live product",
     pitch: [
@@ -826,7 +838,25 @@ export const projects: Project[] = [
         eyebrow: "10 · how success is measured",
         heading: "Success, measured against the brief",
         lead: "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
-        regions: { start: 2, opened: 4, pipeline: 3 },
+        // Countries and their order confirmed by the designer (December 2026).
+        regions: {
+          label: "Regions the company operates in",
+          before: [
+            { code: "B", name: "Belgium" },
+            { code: "F", name: "France" },
+          ],
+          opened: [
+            { code: "N", name: "Netherlands" },
+            { code: "G", name: "Germany" },
+            { code: "S", name: "Spain" },
+            { code: "I", name: "Italy" },
+          ],
+          pipeline: [
+            { code: "C", name: "Switzerland" },
+            { code: "A", name: "Austria" },
+            { code: "P", name: "Portugal" },
+          ],
+        },
         why: [
           {
             title: "Onboarding was the wall",
