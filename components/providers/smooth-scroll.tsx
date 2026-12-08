@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis } from "lenis/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { motion } from "@/lib/motion";
@@ -35,6 +36,48 @@ function LenisTicker() {
 }
 
 /**
+ * Lenis keeps its own scroll position, so a client navigation would land the
+ * new page wherever the old one was. Start each new page at the top, except
+ * on Back/Forward (the browser restores the position) and when the URL
+ * carries a hash (the anchor decides).
+ */
+function ScrollReset() {
+  const lenis = useLenis();
+  const pathname = usePathname();
+  const first = useRef(true);
+  const popped = useRef(false);
+
+  useEffect(() => {
+    const onPop = () => {
+      popped.current = true;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const wasPop = popped.current;
+    popped.current = false;
+    if (wasPop || window.location.hash) {
+      // Re-sync Lenis with wherever the browser put the page.
+      if (lenis && !lenis.isStopped) {
+        lenis.stop();
+        lenis.start();
+      }
+      return;
+    }
+    window.scrollTo(0, 0);
+    lenis?.scrollTo(0, { immediate: true, force: true });
+  }, [pathname, lenis]);
+
+  return null;
+}
+
+/**
  * The one smooth-scroll engine. Under `prefers-reduced-motion` Lenis stays
  * mounted but steps aside: `prevent` hands every wheel event back to the
  * browser, so nothing is hijacked.
@@ -53,6 +96,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       }}
     >
       <LenisTicker />
+      <ScrollReset />
       {children}
     </ReactLenis>
   );

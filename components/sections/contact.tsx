@@ -9,7 +9,6 @@ import { Magnetic } from "@/components/motion/magnetic";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { Button, ArrowIcon } from "@/components/ui/button";
-import { InspectToggle } from "@/components/ui/inspect-toggle";
 import { LocalTime } from "@/components/ui/local-time";
 import { ContactCanvas } from "@/components/ui/contact-canvas";
 import { ghost } from "@/components/ui/ghost-cursor";
@@ -103,15 +102,15 @@ export function Contact() {
           className="text-fg/90 mt-9 max-w-xl text-[1.1rem] leading-relaxed md:text-[1.25rem]"
         >
           Open to product design and founding-designer roles. Also happy to talk anytime
-          a product needs to get from 0 to growth: an onboarding that&rsquo;s stuck, an AI
-          product looking for its category, or a design system that stopped scaling.
+          a product needs to get from 0 to growth: an onboarding that&rsquo;s stuck, an
+          AI product looking for its category, or a design system that stopped scaling.
           The résumé has the rest.
         </Reveal>
       </div>
 
       <footer className="relative mt-28 pb-16 lg:mt-36 lg:pb-20">
         <div className="hairline relative grid gap-12 border-t pt-10 md:grid-cols-12 lg:pt-14">
-          <div className="md:col-span-5">
+          <div className="md:col-span-7 lg:col-span-5">
             <Reveal>
               <h3 className="label text-fg/60">Elsewhere</h3>
             </Reveal>
@@ -196,7 +195,6 @@ export function Contact() {
             &copy; {year} {site.name}
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <InspectToggle />
             <Magnetic strength={0.22}>
               <button
                 type="button"

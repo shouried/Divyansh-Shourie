@@ -8,7 +8,6 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { motion } from "@/lib/motion";
 import { useScrollTo } from "@/lib/scroll";
 import { cn, pad } from "@/lib/utils";
-import { InspectToggle } from "@/components/ui/inspect-toggle";
 import { Wordmark } from "@/components/layout/wordmark";
 
 /** Reads the frame driver: "02 / Work". */
@@ -129,72 +128,75 @@ export function SiteHeader() {
   };
 
   return (
-    <header ref={ref} data-intro className="site-header fixed inset-x-0 top-0 z-50">
-      <a
-        href="#main"
-        className="label bg-accent text-accent-ink fixed top-2 left-2 z-[100] -translate-y-24 rounded-full px-4 py-2.5 transition-transform focus:translate-y-0"
-      >
-        Skip to content
-      </a>
-      <nav
-        className="gutter flex h-[var(--header-h)] items-center justify-between"
-        aria-label="Primary"
-      >
-        <Link
-          href="/"
-          data-cursor="Top"
-          aria-label={`${site.name}, home`}
-          onClick={isHome ? go("#top") : undefined}
-          className="text-fg -ml-1 inline-flex items-center pl-1"
+    <>
+      <header ref={ref} data-intro className="site-header fixed inset-x-0 top-0 z-50">
+        <a
+          href="#main"
+          className="label bg-accent text-accent-ink fixed top-2 left-2 z-[100] -translate-y-24 rounded-full px-4 py-2.5 transition-transform focus:translate-y-0"
         >
-          <Wordmark />
-        </Link>
-
-        <FrameReadout />
-
-        <div className="flex items-center gap-3">
-          <ul className="hidden items-center gap-7 md:flex">
-            {site.nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.external || isHome ? item.href : `/${item.href}`}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noreferrer" : undefined}
-                  data-cursor={item.external ? "PDF" : item.label}
-                  onClick={item.external ? undefined : go(item.href)}
-                  className="label text-fg/70 hover:text-fg after:bg-accent relative py-2 transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-[var(--ease-out-expo)] hover:after:origin-left hover:after:scale-x-100"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <InspectToggle className="hidden lg:inline-flex" />
-          <a
-            href={isHome ? site.cta.href : `/${site.cta.href}`}
-            data-cursor="Contact"
-            onClick={go(site.cta.href)}
-            className="label bg-fg text-bg hover:bg-accent hover:text-accent-ink hidden items-center gap-2 rounded-full px-4 py-2.5 transition-colors md:inline-flex"
+          Skip to content
+        </a>
+        <nav
+          className="gutter flex h-[var(--header-h)] items-center justify-between"
+          aria-label="Primary"
+        >
+          <Link
+            href="/"
+            data-cursor="Top"
+            aria-label={`${site.name}, home`}
+            onClick={isHome ? go("#top") : undefined}
+            className="text-fg -ml-1 inline-flex items-center pl-1"
           >
-            {site.cta.label}
-          </a>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="label border-line text-fg rounded-full border px-4 py-2.5 md:hidden"
-          >
-            {open ? "Close" : "Menu"}
-          </button>
-        </div>
-      </nav>
+            <Wordmark />
+          </Link>
 
+          <FrameReadout />
+
+          <div className="flex items-center gap-3">
+            <ul className="hidden items-center gap-7 md:flex">
+              {site.nav.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.external || isHome ? item.href : `/${item.href}`}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noreferrer" : undefined}
+                    data-cursor={item.external ? "PDF" : item.label}
+                    onClick={item.external ? undefined : go(item.href)}
+                    className="label text-fg/70 hover:text-fg after:bg-accent relative py-2 transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-[var(--ease-out-expo)] hover:after:origin-left hover:after:scale-x-100"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={isHome ? site.cta.href : `/${site.cta.href}`}
+              data-cursor="Contact"
+              onClick={go(site.cta.href)}
+              className="label bg-fg text-bg hover:bg-accent hover:text-accent-ink hidden items-center gap-2 rounded-full px-4 py-2.5 transition-colors md:inline-flex"
+            >
+              {site.cta.label}
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="label border-line text-fg rounded-full border px-4 py-2.5 md:hidden"
+            >
+              {open ? "Close" : "Menu"}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Outside the header: the header is a transformed, z-indexed box, so a
+          fixed overlay inside it would be trapped in its stacking context. */}
       <div
         id="mobile-menu"
         hidden={!open}
         className={cn(
-          "bg-bg/95 fixed inset-0 -z-10 flex-col justify-end px-[var(--gutter)] pb-14 backdrop-blur-xl md:hidden",
+          "bg-bg/95 fixed inset-0 z-40 flex-col justify-end px-[var(--gutter)] pb-14 backdrop-blur-xl md:hidden",
           open ? "flex" : "hidden",
         )}
       >
@@ -218,9 +220,8 @@ export function SiteHeader() {
           <a href={`mailto:${site.email}`} className="label text-accent">
             {site.email}
           </a>
-          <InspectToggle />
         </div>
       </div>
-    </header>
+    </>
   );
 }
