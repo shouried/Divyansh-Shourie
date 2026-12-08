@@ -19,7 +19,7 @@ function Plate({ index }: { index: number }) {
       data-plate
       style={{ left: `${corner.x}%`, top: `${corner.y}%` }}
       className={cn(
-        "absolute w-[38vw] max-w-[13.5rem] min-w-[8.5rem] touch-none select-none",
+        "absolute w-[40vw] max-w-[18rem] min-w-[8.5rem] touch-none select-none",
         "cursor-grab active:cursor-grabbing",
       )}
     >
@@ -144,7 +144,7 @@ export function PhotoCanvas() {
         ref={ref}
         data-cursor="Drag"
         aria-hidden="true"
-        className="relative mt-4 h-[62vw] max-h-[30rem] min-h-[20rem] w-full"
+        className="relative mt-4 h-[74vw] max-h-[40rem] min-h-[22rem] w-full"
       >
         {corners.map((corner, i) => (
           <Plate key={corner.src} index={i} />

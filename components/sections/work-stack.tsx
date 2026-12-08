@@ -81,10 +81,13 @@ function WorkCard({ project, index }: { project: Project; index: number }) {
 
             <dl className="border-ink/15 divide-ink/15 mt-7 grid grid-cols-3 divide-x border-y">
               {project.stats.map((stat, i) => (
-                <div key={stat.label} className={i === 0 ? "py-4 pr-4" : "px-4 py-4"}>
+                <div
+                  key={stat.label}
+                  className={i === 0 ? "py-4 pr-3 sm:pr-4" : "px-3 py-4 sm:px-4"}
+                >
                   <dt className="sr-only">{stat.label}</dt>
                   <dd>
-                    <span className="display-tight tnum text-ink block text-[clamp(2rem,3.4vw,2.9rem)] leading-none">
+                    <span className="display-tight tnum text-ink block text-[clamp(1.5rem,7vw,2rem)] leading-none sm:text-[clamp(2rem,3.4vw,2.9rem)]">
                       {stat.value}
                     </span>
                     <span className="text-ink/65 mt-2.5 block text-[0.8rem] leading-snug">

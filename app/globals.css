@@ -337,36 +337,32 @@ html.js.intro-done [data-intro] {
 }
 /* A phone screen inline stays phone-sized rather than column-wide. */
 .steps--phone .steps__inline {
-  max-width: 20rem;
-  border-radius: 1.5rem;
+  max-width: 18rem;
 }
-@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
   html.js .steps {
     /* Portrait screens: the plugin window's own proportions. */
     --shot-ratio: 0.714;
     --shot-aspect: 5 / 7;
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 4vw, 4rem);
+    column-gap: clamp(2rem, 4vw, 4rem);
   }
   html.js .steps--landscape {
     /* A desktop app at 1440 × 1000: the screen takes most of the row. */
     --shot-ratio: 1.44;
     --shot-aspect: 36 / 25;
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 3vw, 3rem);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: clamp(1.75rem, 3vw, 3rem);
   }
   html.js .steps--phone {
-    /* A 375 × 812 phone: narrow, so the copy gets the wider column. */
-    --shot-ratio: 0.4618;
-    --shot-aspect: 375 / 812;
+    /* The iPhone frame around a 375 × 812 screen. */
+    --shot-ratio: 0.4598;
+    --shot-aspect: 100 / 217.49;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
   html.js .steps--phone .steps__media {
     justify-content: center;
-  }
-  html.js .steps--phone .steps__screen {
-    border-radius: 1.75rem;
   }
   html.js .steps__media {
     position: sticky;
@@ -384,6 +380,14 @@ html.js.intro-done [data-intro] {
     aspect-ratio: var(--shot-aspect);
     background: #eceef1;
     box-shadow: 0 40px 80px -36px rgb(20 20 18 / 0.35);
+  }
+  /* The phone frame draws its own body and shadow. */
+  html.js .steps--phone .steps__screen {
+    background: none;
+    box-shadow: none;
+  }
+  html.js .steps--phone .iphone {
+    height: 100%;
   }
   html.js .steps__inline {
     display: none;
@@ -435,32 +439,512 @@ html.js.intro-done [data-intro] {
     transition-delay: 0s;
   }
 }
-/* A landscape screen needs more room beside the copy than lg gives it:
-   until xl it stays the list. */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
+/* From xl a landscape screen gets the larger share of the row. */
+@media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
   html.js .steps--landscape {
-    display: block;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   }
-  html.js .steps--landscape .steps__media,
-  html.js .steps--landscape .steps__beat {
-    display: none;
+}
+/* An iPhone drawn in CSS around a phone screen (scroll-steps.tsx). Every
+   size is in cqw of the frame's own width, so it scales as one piece. */
+.iphone {
+  container-type: inline-size;
+}
+.iphone__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4.2cqw;
+  border-radius: 15.5cqw;
+  background: #0d0d0e;
+  box-shadow:
+    inset 0 0 0 0.5cqw #2a2a2d,
+    inset 0 0 0 0.9cqw #0d0d0e,
+    0 40px 80px -30px rgb(20 20 18 / 0.45);
+}
+.iphone__screen {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 11.5cqw;
+  background: #fff;
+}
+.iphone__status {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 10.75cqw;
+  padding: 0.6cqw 7.5cqw 0 9.5cqw;
+  color: #0b0b0c;
+}
+.iphone__time {
+  font:
+    600 4cqw / 1 var(--font-sans-stack),
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.iphone__island {
+  position: absolute;
+  top: 2.9cqw;
+  left: 50%;
+  translate: -50%;
+  width: 29cqw;
+  height: 8.4cqw;
+  border-radius: 99px;
+  background: #000;
+}
+.iphone__icons {
+  width: 17cqw;
+  height: auto;
+  fill: currentColor;
+}
+.iphone__view {
+  position: relative;
+  flex: 1;
+}
+.iphone__btn {
+  position: absolute;
+  width: 0.9cqw;
+  border-radius: 2px;
+  background: #1b1b1d;
+}
+.iphone__btn--action {
+  top: 20%;
+  left: -0.7cqw;
+  height: 7cqw;
+}
+.iphone__btn--up {
+  top: 29%;
+  left: -0.7cqw;
+  height: 13cqw;
+}
+.iphone__btn--down {
+  top: 36.5%;
+  left: -0.7cqw;
+  height: 13cqw;
+}
+.iphone__btn--power {
+  top: 31%;
+  right: -0.7cqw;
+  height: 20cqw;
+}
+/* Before and after (components/work/compare.tsx): the before is clipped to
+   the left of --pos, which the pointer moves. */
+.compare {
+  --pos: 50%;
+  touch-action: pan-y;
+  background: var(--surface, #e9e6df);
+}
+.compare__before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+.compare__tag {
+  position: absolute;
+  top: 0.75rem;
+  z-index: 2;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  color: #141414;
+  font:
+    600 0.6rem / 1 var(--font-mono-stack),
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.compare__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  z-index: 3;
+  width: 2px;
+  translate: -50%;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+.compare__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  box-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.3);
+  color: #141414;
+}
+/* The keyboard's way in: invisible, but it takes focus and arrow keys. */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.compare:has(.compare__range:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+/* Arrivals once on screen: the answer's line draws across (attempts
+   timeline) and the region dots pop in (markets figure). Both set
+   [data-in] from an IntersectionObserver. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .attempts-timeline .attempt-line {
+    transform-origin: 0;
+    transition: scale 1.4s var(--ease-out-expo) 0.3s;
   }
-  html.js .steps--landscape .steps__inline {
-    display: block;
+  html.js .attempts-timeline:not([data-in]) .attempt-line {
+    scale: 0 1;
   }
-  html.js .steps--landscape .steps__step {
-    display: block;
-    min-height: 0;
-    padding-top: 0;
+  html.js .markets .markets__node {
+    transition:
+      scale 0.7s var(--ease-out-expo),
+      opacity 0.5s ease;
   }
-  html.js .steps--landscape .steps__step + .steps__step {
-    margin-top: 3.5rem;
+  html.js .markets:not([data-in]) .markets__node {
+    opacity: 0;
+    scale: 0.4;
   }
-  html.js .steps--landscape .steps__copy {
-    position: static;
+}
+/* Problem-card drawings (components/work/pain-art.tsx). Each moves a
+   little while on screen ([data-live], from an IntersectionObserver); at
+   rest, and under reduced motion, they hold their still pose. */
+.pain-art .pa-sway {
+  transform-origin: 80px 90px;
+}
+.pain-art .pa-slip {
+  transform-origin: 101px 57px;
+}
+.pain-art .pa-glass {
+  transform-origin: 80px 66px;
+}
+.pain-art .pa-sand,
+.pain-art .pa-sand-top,
+.pain-art .pa-sock,
+.pain-art .pa-dot,
+.pain-art .pa-cap,
+.pain-art .pa-brick,
+.pain-art .pa-lay {
+  transform-box: fill-box;
+  transform-origin: 50%;
+}
+.pain-art .pa-sand,
+.pain-art .pa-sand-top {
+  transform-origin: 50% 100%;
+}
+.pain-art .pa-sock {
+  transform-origin: 50% 0;
+}
+.pain-art .pa-sand-top,
+.pain-art .pa-stream,
+.pain-art .pa-lay {
+  opacity: 0;
+}
+.pain-art .pa-brick {
+  transform: rotate(-8deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .pain-art[data-live] .pa-tick {
+    animation: pa-tick 1.2s var(--ease-in-out) infinite alternate;
+  }
+  html.js .pain-art[data-live] .pa-sway {
+    animation: pa-sway 2.4s var(--ease-in-out) infinite alternate;
+  }
+  html.js .pain-art[data-live] .pa-slip {
+    animation: pa-slip 5s var(--ease-in-out) infinite;
+  }
+  html.js .pain-art[data-live] .pa-sand-top {
+    animation: 6s linear infinite pa-sand-top;
+  }
+  html.js .pain-art[data-live] .pa-sand {
+    animation: 6s linear infinite pa-sand;
+  }
+  html.js .pain-art[data-live] .pa-stream {
+    stroke-dasharray: 2 3;
+    animation: 6s linear infinite pa-stream;
+  }
+  html.js .pain-art[data-live] .pa-glass {
+    animation: pa-glass 6s var(--ease-in-out) infinite;
+  }
+  html.js .pain-art[data-live] .pa-sock {
+    animation: pa-sock 3.2s var(--ease-in-out) infinite alternate;
+  }
+  html.js .pain-art[data-live] .pa-sock-b {
+    animation-duration: 2.7s;
+    animation-delay: -1.1s;
+  }
+  html.js .pain-art[data-live] .pa-cap {
+    animation: pa-cap 3.6s var(--ease-in-out) infinite;
+  }
+  html.js .pain-art[data-live] .pa-dot {
+    animation: 3.6s ease-out infinite both pa-dot;
+  }
+  html.js .pain-art[data-live] .pa-brick {
+    animation: pa-brick 6s var(--ease-in-out) infinite;
+  }
+  html.js .pain-art[data-live] .pa-brick-ticks {
+    animation: 6s linear infinite pa-brick-ticks;
+  }
+  html.js .pain-art[data-live] .pa-lay-1 {
+    animation: pa-lay-1 6s var(--ease-out-quart) infinite;
+  }
+  html.js .pain-art[data-live] .pa-lay-2 {
+    animation: pa-lay-2 6s var(--ease-out-quart) infinite;
+  }
+  html.js .pain-art[data-live] .pa-lay-3 {
+    animation: pa-lay-3 6s var(--ease-out-quart) infinite;
+  }
+}
+@keyframes pa-tick {
+  0% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes pa-sway {
+  0% {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes pa-slip {
+  0%,
+  28% {
+    transform: none;
+  }
+  42% {
+    transform: translate(3px) rotate(6deg);
+  }
+  52% {
+    transform: translate(2px) rotate(3deg);
+  }
+  68%,
+  88% {
+    transform: translate(7px, 1.5px) rotate(15deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pa-sand-top {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0);
+  }
+  61%,
+  86% {
+    opacity: 0;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pa-sand {
+  0% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  60%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  84%,
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes pa-stream {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  58% {
+    opacity: 1;
+    stroke-dashoffset: -30px;
+  }
+  62%,
+  to {
+    opacity: 0;
+    stroke-dashoffset: -32px;
+  }
+}
+@keyframes pa-glass {
+  0%,
+  70% {
+    transform: none;
+  }
+  88%,
+  to {
+    transform: rotate(180deg);
+  }
+}
+@keyframes pa-sock {
+  0% {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes pa-cap {
+  0%,
+  4% {
+    transform: none;
+  }
+  8%,
+  60% {
+    transform: translateY(1.5px);
+  }
+  66%,
+  to {
+    transform: none;
+  }
+}
+@keyframes pa-dot {
+  0%,
+  6% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  16%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  86%,
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes pa-brick {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  6% {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+  14% {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+  22% {
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    transform: rotate(-8deg);
+  }
+  32% {
+    animation-timing-function: ease-out;
+    transform: translateY(38px);
+  }
+  35% {
+    animation-timing-function: ease-in;
+    transform: translateY(35px);
+  }
+  38%,
+  88% {
+    opacity: 1;
+    transform: translateY(38px);
+  }
+  95%,
+  to {
+    opacity: 0;
+    transform: translateY(38px);
+  }
+}
+@keyframes pa-brick-ticks {
+  0%,
+  22% {
+    opacity: 1;
+  }
+  26%,
+  94% {
+    opacity: 0;
+  }
+  to {
     opacity: 1;
   }
 }
+@keyframes pa-lay-1 {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  48%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes pa-lay-2 {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  58%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes pa-lay-3 {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  68%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
 /* A phrase left selected in the headline: cobalt wash, 1px stroke, two
    handles. Pure CSS so SplitText can still cut the line into chars. */
 .hl {

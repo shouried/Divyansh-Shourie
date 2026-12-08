@@ -5,13 +5,29 @@
  */
 
 /** The `-studio` demos are guided prototypes rather than looping demos. */
-export type DemoId = "stride" | "stride-studio" | "creatr" | "creatr-studio" | "bloq";
+export type DemoId =
+  "stride" | "stride-studio" | "stride-desktop" | "creatr" | "creatr-studio" | "bloq";
 
 /** Line drawings for illustrated problem cards (components/work/pain-art.tsx). */
 export type PainArtId = "stack" | "clock" | "mismatch" | "repaint" | "calendar";
 
 /** A screen or photo in `public/`. */
 export type Shot = { src: string; alt: string };
+
+/** One placement tried for a control, or (`won`) the one that held. */
+export type Attempt = {
+  label: string;
+  /** Set large: the short verdict. */
+  verdict: string;
+  title: string;
+  line: string;
+  /** Where on the flow (0–100) it sat; the answer has none. */
+  at?: number;
+  won?: boolean;
+};
+
+/** Regions the company operates in: at the start, opened since, next. */
+export type Markets = { start: number; opened: number; pipeline: number };
 
 /** A screen recording in `public/`, with a still for before it plays. */
 export type Video = Shot & { poster: string; width: number; height: number };
@@ -49,12 +65,13 @@ export type Block =
       heading: string;
       paragraphs: string[];
       bullets?: string[];
-      /** Bullets as small illustrated cards; rendered in place of `bullets`. */
-      cards?: { art: PainArtId; text: string }[];
+      /** Bullets as small numbered, illustrated cards; rendered in place of `bullets`. */
+      cards?: { art: PainArtId; title: string; text: string }[];
       after?: string[];
       statement?: string;
-      /** Closes the section, after the statement. */
       figure?: Figure;
+      /** The "round and round" loop diagram (problem-loop.tsx), before the statement. */
+      loop?: { label: string; caption?: string };
     }
   | {
       type: "reframe";
@@ -76,7 +93,22 @@ export type Block =
       heading: string;
       intro: string;
       items: { flag: string; title: string; body: string; ruledOut: boolean }[];
-      outro: string;
+      outro?: string;
+    }
+  | {
+      /** One screen, before and after, split by a divider the reader drags. */
+      type: "compare";
+      id: string;
+      nav: string;
+      eyebrow?: string;
+      heading: string;
+      intro?: string;
+      before: Shot;
+      after: Shot;
+      /** Both files' proportions. */
+      width: number;
+      height: number;
+      caption?: string;
     }
   | {
       type: "features";
@@ -123,21 +155,15 @@ export type Block =
       }[];
     }
   | {
+      /** Failed attempts and the answer, drawn against the flow they sat in. */
       type: "attempts";
       id: string;
       nav: string;
       eyebrow?: string;
       heading: string;
       intro: string;
-      items: {
-        label: string;
-        title: string;
-        body: string;
-        verdictLabel: string;
-        verdict: string;
-        won?: boolean;
-      }[];
-      outro: { title: string; body: string };
+      items: Attempt[];
+      takeaway: string;
     }
   | {
       type: "hardcall";
@@ -161,6 +187,23 @@ export type Block =
       stats: { value: string; label: string }[];
       outcomes?: { title: string; body: string }[];
       link?: { label: string; href: string };
+    }
+  | {
+      /**
+       * Success measured against the brief: the regions the company operates
+       * in, why they are the measure, a note, then smaller outcomes "along
+       * the way".
+       */
+      type: "markets";
+      id: string;
+      nav: string;
+      eyebrow?: string;
+      heading: string;
+      lead: string;
+      regions: Markets;
+      why: { title: string; body: string }[];
+      note?: string;
+      outcomes?: { title: string; body: string }[];
     }
   | {
       /** Where the product shipped: a launch card with the official badge. */
@@ -284,15 +327,13 @@ export const projects: Project[] = [
         paragraphs: [
           "Early-stage teams and product managers don't struggle with ideas; they struggle with the distance between an idea and something visual enough to test, pitch, or hand to engineering. In two months of interviews with 80+ founders, product leads, and indie hackers, the same pattern repeated: ideas lived in docs, whiteboard photos, and Slack threads. Turning them into screens meant either waiting on a designer or fighting a tool built for one.",
         ],
+        loop: {
+          label: "How products got built · round and round",
+          caption:
+            "Idea to docs, feedback, docs again, wireframes, then designer, PM and dev, and back to docs. Every round is another week before anything can be tested, pitched or built.",
+        },
         statement:
           "The bet: collapse idea-to-interface from weeks to minutes, and you change who gets to build products.",
-        figure: {
-          src: "/work/creatr/problem-working-file.png",
-          alt: "A Figma working file mapping a PM's path from a prompt to screens: a product-type question, section-specific questions to refine the IA, an IA outline, and the resulting mobile layouts.",
-          width: 2489,
-          height: 1550,
-          label: "Working file · prompt → IA → screens",
-        },
       },
       {
         type: "reframe",
@@ -338,9 +379,9 @@ export const projects: Project[] = [
         items: [
           {
             title: "Generate on demand, not everything at once",
-            body: "Creatr produces 2–3 screens at a time, with one-click generation of the next screens in the flow, so users direct the product's growth instead of receiving a 25-screen assumption dump.",
+            body: "Creatr generates 2 to 3 screens at a time, with one-click generation for what comes next, so users steer the product's growth instead of getting dumped 25 screens of assumptions.",
             aside:
-              "My call specifically, traced to a CS conversation with an ex-Disney/ESPN PM who wanted control back from AI. I pushed to cut batch generation over chasing a flashier one-shot demo.",
+              "Traced to a customer call with an ex-Disney/ESPN PM who wanted control back from AI.",
             images: [
               {
                 src: "/work/creatr/built-01-new-build.png",
@@ -349,8 +390,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "The pipeline, demoted to tools",
-            body: "PRD parsing and wireframing (our original core product) survived as optional tools for users who wanted structure, instead of a mandatory journey everyone had to march through.",
+            title: "A brief that asks before it assumes",
+            body: "A one-line idea becomes a real starting point through a few targeted questions: who it's for, how deep the document should go, and what context to pull from. Answer in your own words or pick a suggestion, and the PRD drafts from there.",
             images: [
               {
                 src: "/work/creatr/built-02-brief.png",
@@ -359,8 +400,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "Flows first, then screens",
-            body: "Wireframes start from user flows, not pages. Each selected feature splits into the flows a user would actually walk, and each flow into its screens, so the product's structure can be read and corrected at a glance, before any visual design is generated.",
+            title: "Every flow, broken into screens",
+            body: "A feature like Activity tracking splits into its real user flows: starting a GPS-tracked activity, tracking indoors, logging manually, syncing with a wearable. Each flow maps out its own screens automatically, ready to generate full designs from.",
             images: [
               {
                 src: "/work/creatr/built-03-flow-map.png",
@@ -369,9 +410,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "Your design system, not ours",
-            tag: "Later versions",
-            body: 'Teams could upload their design system, and Creatr generated screens in their components and tokens, turning output from "nice mockup" into "usable artifact." Generic components made output hard to visualize as their own product, and new projects meant unfamiliar components each time: the opposite of how real teams reuse a fixed set.',
+            title: "Screens you can actually edit",
+            body: "A real design editor, not just a preview: select any screen, layer, or section and ask for changes directly. Request layout options, adjust type or spacing, or apply an edit across every instance at once, all without leaving the canvas.",
             images: [
               {
                 src: "/work/creatr/built-04-design-editor.png",
@@ -422,10 +462,21 @@ export const projects: Project[] = [
         ],
         // From the designer's Drive; the two screen grabs are 2:1.
         photos: [
-          { src: "/work/creatr/room-01.jpg", hint: "the first flows, on the whiteboard" },
-          { src: "/work/creatr/room-02.jpg", hint: "a call with a client", shape: "wide" },
+          {
+            src: "/work/creatr/room-01.jpg",
+            hint: "the first flows, on the whiteboard",
+          },
+          {
+            src: "/work/creatr/room-02.jpg",
+            hint: "a call with a client",
+            shape: "wide",
+          },
           { src: "/work/creatr/room-03.jpg", hint: "the pipeline, sketched" },
-          { src: "/work/creatr/room-04.jpg", hint: "the team, deciding", shape: "wide" },
+          {
+            src: "/work/creatr/room-04.jpg",
+            hint: "the team, deciding",
+            shape: "wide",
+          },
         ],
       },
       {
@@ -517,6 +568,23 @@ export const projects: Project[] = [
     ],
     blocks: [
       {
+        type: "compare",
+        id: "before-after",
+        nav: "Before · after",
+        eyebrow: "before · after",
+        heading: "The same onboarding, rebuilt",
+        before: {
+          src: "/work/stride/before-mobile.png",
+          alt: "Before: the old CentralApp onboarding on a phone, a log-in form, a create-your-website form of required fields, and a long list of information to fill in",
+        },
+        after: {
+          src: "/work/stride/after-mobile.png",
+          alt: "After: Stride's welcome screen, one question on the next, and a single detail card with the publish button locked until the last one is saved",
+        },
+        width: 1600,
+        height: 1000,
+      },
+      {
         type: "text",
         id: "situation",
         nav: "Situation",
@@ -554,12 +622,6 @@ export const projects: Project[] = [
           "Before any solution, here's what was ruled out. The constraints shaped this design far more than any best practice did.",
         items: [
           {
-            flag: "The users",
-            title: "~90% on phones, not technical",
-            body: "Shop and restaurant owners on small screens, working between other tasks. Not designers, not founders.",
-            ruledOut: false,
-          },
-          {
             flag: "Ruled out",
             title: "Live previews",
             body: "I pushed hard for showing the website update as users picked a theme: industry standard, and the clearest way to make setup feel worthwhile. Rejected: previews aren't practical on mobile, and scarce engineering bandwidth wasn't going to a pattern most users would never see. I argued that users of competing platforms still get it on desktop and it sets expectations. I lost.",
@@ -584,8 +646,6 @@ export const projects: Project[] = [
             ruledOut: false,
           },
         ],
-        outro:
-          "What's left: sequencing, information architecture, and knowing when to interrupt someone.",
       },
       {
         type: "reframe",
@@ -603,105 +663,94 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: "features",
-        id: "built",
-        nav: "Built",
-        eyebrow: "05 · the redesign",
-        heading: "What I built",
-        demo: {
-          id: "stride-studio",
-          label: "Prototype · follow the pointer",
-          caption:
-            "Stride's onboarding as a clickable prototype, walked the way a restaurant owner would: one decision per screen, then the four details a page can't go live without. Each one leaves the queue as it is saved, and publishing stays locked until the last is in.",
-        },
-        layout: "steps",
-        shape: "phone",
-        items: [
-          {
-            title: "One decision per screen",
-            body: "The decision I'm most confident about. Given who these users were and how much information the product genuinely needed, stacking choices was the fastest way to exhaust someone. Each screen asks for one thing, so every tap forward is a completed thought: a checkpoint, not another row in a form.",
-            aside:
-              "Getting agreement took time. The founder evaluated tech-first while I argued experience-first. Early on my ideas were rejected outright. I was pitching intent instead of showing output. So I brought everything visual, including the ideas I didn't rate, until there was nothing left to interpret. Build time went up, revisions dropped, decisions landed faster.",
-            images: [
-              {
-                src: "/work/stride/built-01-one-decision.png",
-                alt: "Stride onboarding: how do you want to create your website, do it yourself or book an expert, one choice on the screen",
-              },
-            ],
-          },
-          {
-            title: "Progress you can feel, without a progress bar",
-            body: "No animation, no gamified progress, so structure had to do that work. Small, obviously-completable steps, each one visibly moving the site closer to real. Users see their answers producing something, not disappearing into data collection.",
-            images: [
-              {
-                src: "/work/stride/built-02-live-preview.png",
-                alt: "What should visitors do first: the pick becomes the main button, shown at once in a live preview of the site",
-              },
-            ],
-          },
-          {
-            title: "One blocker, at exactly one moment",
-            body: "The fix for the real problem. Instead of demanding complete information up front (impossible for a shop owner without a logo file on hand), users move through the product freely, leave onboarding, use what's available, and resume from the dashboard any time. The requirement appears at a single point: publishing. You cannot put an incomplete website live.",
-            aside:
-              "That one change gave the checklist the consequence it never had, without adding friction anywhere else.",
-            images: [
-              {
-                src: "/work/stride/built-03-publish-gate.png",
-                alt: "A few details left: one card at a time, and the publish button locked until the last detail is saved",
-              },
-            ],
-          },
-          {
-            title: "Pre-filled suggestions, three-language-safe",
-            body: "Wherever the product could make a reasonable guess, it did, reducing typing and, more importantly, deciding. Every UI choice had to survive English, French, and German without breaking layout, which ruled out tighter components in favour of ones that flex.",
-            images: [
-              {
-                src: "/work/stride/built-04-suggestions.png",
-                alt: "Add features: four tools recommended for restaurants, already selected",
-              },
-            ],
-          },
-        ],
-      },
-      {
         type: "attempts",
         id: "attempts",
         nav: "What failed",
-        eyebrow: "06 · what didn't work",
+        eyebrow: "05 · what didn't work",
         heading: "Three attempts at one button",
         intro:
           "We kept the option to talk to a human; taking it away would have punished exactly the users who needed the most help. The question was where to put that choice. It seemed trivial. It took three attempts.",
         items: [
           {
             label: "Attempt 01",
+            verdict: "Too early",
             title: "Right after company creation",
-            body: "Ask early, so only users who want to self-serve continue into the long flow, and everyone else books a call before investing time.",
-            verdictLabel: "Why it failed",
-            verdict:
-              "Users had only seen a short, easy first step. Setup looked simple, so they declined the call, then hit the genuinely hard parts with no help in reach.",
+            line: "Setup still looked easy, so users said no, then got stuck alone later.",
+            at: 24,
           },
           {
             label: "Attempt 02",
+            verdict: "Too late",
             title: "Near the end of the second sub-flow",
-            body: "By then users have seen enough of the real work to make an informed choice, and it's a natural checkpoint.",
-            verdictLabel: "Why it failed",
-            verdict:
-              "By then the users who needed help had already dropped off. We were offering a lifeline to the people who'd made it to shore.",
+            line: "The users who needed help had already dropped off.",
+            at: 63,
           },
           {
             label: "What worked",
-            title: "Not a screen at all",
-            body: 'Two opposite placements, same result. The mistake was treating "talk to a human" as a step in a sequence. Needing help isn\'t a stage of onboarding; it happens at an unpredictable moment, different for every user. I made it omnipresent: available throughout the flow, reachable the instant someone feels stuck, at no cost to users who never need it.',
-            verdictLabel: "The fix",
-            verdict:
-              "Not a better placement. The recognition that placement was the wrong question.",
+            verdict: "Always in reach",
+            title: "Not a single screen at all",
+            line: "Help within reach on every step, most of all at the hard part.",
             won: true,
           },
         ],
-        outro: {
-          title: "Placement was the wrong question.",
-          body: "Two opposite fixes broke the same way, which is the tell that the assumption they shared was the thing that was wrong.",
+        takeaway: "Timing mattered more than the button.",
+      },
+      {
+        type: "features",
+        id: "built",
+        nav: "Built",
+        eyebrow: "06 · the redesign",
+        heading: "What I built",
+        demo: {
+          id: "stride-desktop",
+          label: "Prototype · follow the pointer",
+          caption:
+            "Stride's onboarding on desktop as a clickable prototype, walked the way a restaurant owner would: one decision per screen, then the four details a page can't go live without. Each one leaves the queue as it is saved, and publishing stays locked until the last is in.",
         },
+        layout: "steps",
+        shape: "phone",
+        items: [
+          {
+            title: "Onboarding that feels like it's already working",
+            body: "A choice upfront: build a site from scratch by answering a few questions, or import an existing business profile from Google to pull details in automatically.",
+            images: [
+              {
+                src: "/work/stride/built-01-account-type.png",
+                alt: "Choose an account type: build from scratch, or import the business profile from Google",
+              },
+            ],
+          },
+          {
+            title: "Purpose first, direction after",
+            body: "Selecting what the website is for, like Restaurants, shapes everything that follows. Recommended categories are surfaced by default, with a free-text option for anything that doesn't fit, so the rest of setup can tailor itself automatically.",
+            images: [
+              {
+                src: "/work/stride/built-02-purpose.png",
+                alt: "What is the primary purpose of your website: Restaurants picked from the recommended categories",
+              },
+            ],
+          },
+          {
+            title: "Features suggested, not searched for",
+            body: "Based on the purpose selected, relevant tools are recommended automatically: table booking, food ordering, menu management, messenger and chat for a restaurant. All four are added by default, with room to explore more or skip entirely.",
+            images: [
+              {
+                src: "/work/stride/built-03-features.png",
+                alt: "Add features: four tools recommended for restaurants, already added",
+              },
+            ],
+          },
+          {
+            title: "A dashboard built around what needs attention",
+            body: "Quick actions for the most common updates sit right at the top, alongside a section that surfaces what actually needs a response today, like pending reservations, so the owner knows exactly what to do next.",
+            images: [
+              {
+                src: "/work/stride/built-04-dashboard.png",
+                alt: "The dashboard on a phone: quick actions, then reservations awaiting a reply today",
+              },
+            ],
+          },
+        ],
       },
       {
         type: "hardcall",
@@ -726,32 +775,23 @@ export const projects: Project[] = [
             ],
           },
         ],
-        outro:
-          "When you can't make a flow feel short, you have to make it actually make sense.",
       },
       {
-        type: "impact",
-        id: "impact",
-        nav: "Outcomes",
-        eyebrow: "08 · outcomes",
-        heading: "What happened",
-        intro:
-          "Specific metrics are covered by confidentiality. Structural outcomes below.",
-        stats: [],
-        outcomes: [
-          {
-            title: "Reused",
-            body: "The one-decision-per-screen structure became the model for other flows, including an internal branding flow reworked to match.",
-          },
-          {
-            title: "Gated",
-            body: "Incomplete websites stopped going live, removing a recurring category of support back-and-forth.",
-          },
-          {
-            title: "Freed",
-            body: "Onboarding stopped requiring a human by default (the point of the pivot) while keeping one available for anyone who wanted it.",
-          },
-        ],
+        type: "compare",
+        id: "desktop",
+        nav: "Desktop",
+        eyebrow: "08 · on desktop",
+        heading: "The dashboard, before and after",
+        before: {
+          src: "/work/stride/before-desktop.png",
+          alt: "Before: the old CentralApp dashboard, a grid of equal panels for the website, onboarding assistant, inbox, quick actions and internal onboarding requests",
+        },
+        after: {
+          src: "/work/stride/after-desktop.png",
+          alt: "After: the Stride dashboard, the live website up top with its visits, quick actions, then reservations and messages that need a reply today",
+        },
+        width: 1600,
+        height: 1000,
       },
       {
         type: "reflection",
@@ -776,6 +816,44 @@ export const projects: Project[] = [
           {
             title: "Show the work, not the intent",
             body: "The fastest change I made wasn't to the product; it was to how I proposed things. Finished-looking output instead of described ideas turned a slow rejection loop into quick decisions. Ambiguity is expensive when the reviewer is thinking about implementation cost.",
+          },
+        ],
+      },
+      {
+        type: "markets",
+        id: "outcome",
+        nav: "Outcome",
+        eyebrow: "10 · how success is measured",
+        heading: "Success, measured against the brief",
+        lead: "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
+        regions: { start: 2, opened: 4, pipeline: 3 },
+        why: [
+          {
+            title: "Onboarding was the wall",
+            body: "Sales-led onboarding wasn't just expensive, it was a hard dependency. Opening a country meant hiring people who spoke its language to walk every customer through setup, so market entry moved at hiring speed. Self-service doesn't make onboarding cheaper; it makes it language-scalable. The product does the explaining, in-language, with no one from the company on the call.",
+          },
+          {
+            title: "Why the layout had to survive three languages",
+            body: "The English, French and German constraint and this outcome are the same fact from opposite ends: the flow had to work unattended, in markets where nobody from the company would be on the call. The expansion roadmap sat behind one workflow, and that is the workflow I rebuilt.",
+          },
+          {
+            title: "A trajectory, not a sprint",
+            body: "Two regions when I joined, six now, three more lined up. Not a one-off lift from a single release, but what the company became able to do across my time there.",
+          },
+        ],
+        note: "Specific performance metrics are covered by confidentiality.",
+        outcomes: [
+          {
+            title: "Reused",
+            body: "The one-decision-per-screen structure became the model for other flows, including an internal branding flow reworked to match.",
+          },
+          {
+            title: "Gated",
+            body: "Incomplete websites stopped going live, removing a recurring category of support back-and-forth.",
+          },
+          {
+            title: "Freed",
+            body: "Onboarding stopped requiring a human by default while keeping one available for anyone who wanted it.",
           },
         ],
       },
@@ -849,23 +927,28 @@ export const projects: Project[] = [
         cards: [
           {
             art: "stack",
-            text: "Creating and maintaining a design system is genuinely painful",
+            title: "Fragile to maintain",
+            text: "Every fix risks another break.",
           },
           {
             art: "clock",
-            text: "Manually creating variables for color, typography, and spacing takes hours",
+            title: "Variables take hours",
+            text: "Every token set up by hand.",
           },
           {
             art: "mismatch",
-            text: "Keeping existing designs consistent is tedious and error-prone",
+            title: "Consistency is manual",
+            text: "Checked file by file.",
           },
           {
             art: "repaint",
-            text: "Updating old files to match new brand guidelines is a nightmare",
+            title: "Rebrands mean rework",
+            text: "Everything repainted by hand.",
           },
           {
             art: "calendar",
-            text: "Building a component library from scratch takes weeks",
+            title: "Libraries take weeks",
+            text: "Components built from scratch.",
           },
         ],
         after: [
@@ -923,6 +1006,16 @@ export const projects: Project[] = [
             ],
           },
           {
+            title: "Every inconsistency, found and named",
+            body: "A full audit of the page's styles: 100 issues across 202 components, sorted by category from colors to layout. Each undocumented value gets matched to a suggested token, ready to apply in one click or fix all at once.",
+            images: [
+              {
+                src: "/work/bloq/fix-a-page.png",
+                alt: "Bloq's fix-a-page screen: 100 issues across 202 components, and a missing grey matched to a suggested token",
+              },
+            ],
+          },
+          {
             title: "A customizable component kit, not a static library",
             body: "Buttons, inputs, tabs and badges come with real, editable rules (size, hierarchy, icon treatment, corner radius, text style), all tied back to tokens instead of hardcoded values.",
             images: [
@@ -933,22 +1026,12 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "A synced pipeline, not a static handoff",
-            body: "Design Tokens → Supernova for documentation and token management → Bloq, which exports tokens to GitHub as automated pull requests, so the system doesn't drift out of sync with code.",
+            title: "A naming structure that actually holds",
+            body: "A consistent pattern across every token: role first, then the swatch it resolves to, so a token is never named after its hex. Text and background tokens are grouped by purpose, making the whole system easy to scan, extend, and hand off to a team.",
             images: [
               {
-                src: "/work/bloq/libraries.png",
-                alt: "Bloq's libraries: published, versioned token libraries with their token counts",
-              },
-            ],
-          },
-          {
-            title: "A chatbot so engineers stop asking me directly",
-            body: 'A Chatwoot chatbot embedded in the documentation, so engineers can ask "What button dimensions are we using?" and get an answer without pinging me.',
-            images: [
-              {
-                src: "/work/bloq/fix-a-frame.png",
-                alt: "Bloq's fix-a-frame screen: pick one of a page's top-level frames to scan for issues",
+                src: "/work/bloq/nomenclature.png",
+                alt: "Bloq's naming structure: the color.group.value pattern, with text and background tokens grouped by purpose",
               },
             ],
           },

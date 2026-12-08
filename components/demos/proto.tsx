@@ -224,7 +224,7 @@ export function Bar({
           {two(step + 1)} / {two(total)}
         </span>
         <span className="display-tight truncate text-[1.05rem] leading-tight">{title}</span>
-        <span className={cn("hidden truncate text-sm md:inline", dark ? "text-paper/60" : "text-ink/60")}>
+        <span className={cn("hidden min-w-0 flex-1 basis-0 truncate text-sm md:inline", dark ? "text-paper/60" : "text-ink/60")}>
           {status}
         </span>
       </div>

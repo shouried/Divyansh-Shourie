@@ -19,16 +19,20 @@ components/
                         (which [data-frame] is active → header), inspect
   motion/               reveal, split-reveal (SplitText), magnetic, counter, marquee
   ui/                   cursor, ghost-cursor, button, frame (selection frame),
-                        inspect-layer, inspect-toggle, dot-field,
+                        inspect-layer, dot-field,
                         contact-canvas, photo-canvas
   layout/               site-header, wordmark, section-head
   sections/             hero, proof, work-stack, trail, about, contact
   demos/                stride-onboarding, creatr-prompt, bloq-tokens, fit,
-                        creatr-studio and stride-studio (guided prototypes),
+                        creatr-studio and stride-studio (guided prototypes;
+                        stride-studio draws a phone and a desktop frame),
                         proto (what the guided prototypes share)
   work/                 case-study renderer, case-rail, read-progress, blocks,
                         scroll-steps (pinned screen that crossfades per step),
-                        pain-art (line drawings for problem cards),
+                        pain-art (animated line drawings for problem cards),
+                        problem-loop (Creatr's "round and round" diagram),
+                        compare (before/after slider), attempts-timeline,
+                        markets-figure (regions the company operates in),
                         launch-card (Product Hunt medal + official badge),
                         snapshots (taped photo plates),
                         demo-video (a recorded walkthrough in the demo frame)
@@ -83,7 +87,8 @@ app/globals.css         tokens, utilities (label, display, gutter), cursor,
   `data-inspect-name` to override the derived label, `data-inspect="type"` to
   force a type spec, and `data-inspect-ignore` on chrome that should not be
   measured. Sections are `[data-frame]` with a `data-frame-label`; the frame
-  list is read from the DOM, not from a constant.
+  list is read from the DOM, not from a constant. Inspect mode has no button:
+  the header's toggle was removed, and the I key (frame-driver) is the way in.
 - The home page has no Principles frame — it was removed. The trail
   (`components/sections/trail.tsx`) is one pinned viewport, after
   arpitadhir.com: a sine wider than the page, every stop on a crest or a
@@ -101,15 +106,26 @@ app/globals.css         tokens, utilities (label, display, gutter), cursor,
   item's `images` as that item crosses 55% of the viewport. An item with more
   than one image holds its copy (sticky) while spacer "beats" below it move
   the screen on. `shape` is `portrait` (Bloq, 5:7) or `landscape` (Creatr,
-  36:25) or `phone` (Stride, 375:812, captures of `stride-studio`); screens
-  are `object-contain`, never cropped, and the live one opens
-  full size. Same pattern as the trail: base CSS is the list, the pinned
-  layout only applies under `html.js` and `prefers-reduced-motion:
-  no-preference` — from `lg` for portrait, from `xl` for landscape. A `text`
-  block's `cards` render its points as small illustrated cards
-  (`components/work/pain-art.tsx`: ink strokes, paper fills, one accent)
-  instead of `bullets`; its `figure` closes the section in a labelled frame
-  that opens the file full size.
+  36:25) or `phone` (Stride, 375:812 screens drawn inside a CSS iPhone,
+  `.iphone*` in globals.css, sized in `cqw` so it scales as one piece);
+  portrait and landscape screens are `object-contain`, never cropped, phone
+  screens fill the phone from the top, and the live one opens full size.
+  Same pattern as the trail: base CSS is the list, the pinned layout only
+  applies under `html.js` and `prefers-reduced-motion: no-preference`, from
+  `md` (48rem); landscape gets the wider screen column from `xl`. A `text`
+  block's `cards` render its points as small numbered cards with a title and
+  a drawing (`components/work/pain-art.tsx`: ink strokes, white fills, one
+  accent; each moves a little while on screen through the `pa-*` keyframes)
+  instead of `bullets`, laid out by container queries on the column. Its
+  `figure` is a labelled frame that opens the file full size, and its `loop`
+  is Creatr's problem diagram (`problem-loop.tsx`), both before the
+  statement.
+- Other blocks: `compare` is a before/after slider (`compare.tsx`, the
+  divider follows the pointer, a hidden range input keeps it keyboard
+  reachable); `attempts` draws each failed placement against the flow it sat
+  in (`attempts-timeline.tsx`); `markets` is Stride's outcome, the regions
+  the company operates in (`markets-figure.tsx`) with why they are the
+  measure. A `hardcall` heading runs to `30ch`.
 - Bloq's `launch` block is the Product Hunt call to action: a medal drawn in
   the pain-art style (the rank ticks down to #7 on arrival) beside Product
   Hunt's own featured badge, an `<img>` served by them with the live upvote
@@ -138,10 +154,14 @@ app/globals.css         tokens, utilities (label, display, gutter), cursor,
   plays in the frame instead of the rebuilt demo: muted, looping while on
   screen, poster plus native controls under reduced motion. The home card
   keeps the rebuilt demo.
-- The Stride case study's "What I built" demo is `stride-studio`: the
-  mobile frame of the zip's `Stride Prototype v2.dc.html` ported to React
+- The Stride case study's "What I built" demo is `stride-desktop`: the
+  desktop frame (1440×1024) of the zip's `Stride Prototype v2.dc.html`,
+  ported like the phone (`desktop-model.ts` the moving styles, `desktop.tsx`
+  the markup) and opening on a sign-up screen whose quotes rotate every 6s.
+  `stride-studio` is the mobile frame of the same file, ported to React
   the same way (`model.ts` is the state and view, `phone.tsx` the 375×812
-  phone), walked from the welcome sheet through one decision per screen to
+  phone); `index.tsx` drives either device along one set of steps. The path
+  runs from the welcome sheet through one decision per screen to
   the finish-setup queue, where publishing stays locked until the fourth
   detail is saved, and on to the dashboard (a 2x capture of `Stride
   Dashboard.dc.html` behind the file's own splash). Screen changes and the

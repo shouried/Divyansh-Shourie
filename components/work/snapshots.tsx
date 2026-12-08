@@ -7,10 +7,10 @@ import { Reveal } from "@/components/motion/reveal";
 
 /** The resting scatter, plate by plate: tilt, a nudge off the row, and shape. */
 const SCATTER = [
-  { tilt: -4, nudge: "lg:translate-y-3", shape: "aspect-[4/3]", tape: -4 },
-  { tilt: 3, nudge: "lg:-translate-y-2", shape: "aspect-[3/4]", tape: 5 },
-  { tilt: -1.5, nudge: "lg:translate-y-6", shape: "aspect-[4/3]", tape: -2 },
-  { tilt: 5, nudge: "lg:translate-y-0", shape: "aspect-square", tape: 3 },
+  { tilt: -2.5, nudge: "sm:translate-y-3", shape: "aspect-[4/3]", tape: -4 },
+  { tilt: 2, nudge: "sm:-translate-y-2", shape: "aspect-[3/4]", tape: 5 },
+  { tilt: -1, nudge: "sm:translate-y-4", shape: "aspect-[4/3]", tape: -2 },
+  { tilt: 2.5, nudge: "sm:translate-y-0", shape: "aspect-square", tape: 3 },
 ];
 
 const SHAPES: Record<NonNullable<Snapshot["shape"]>, string> = {
@@ -35,7 +35,7 @@ function Plate({ photo, index }: { photo: Snapshot; index: number }) {
         <span
           aria-hidden="true"
           style={{ rotate: `${s.tape}deg` }}
-          className="absolute -top-3 left-1/2 z-10 h-6 w-16 -translate-x-1/2 bg-[rgb(233_224_194/0.8)] shadow-[0_1px_2px_rgb(20_20_18/0.12)]"
+          className="absolute -top-3.5 left-1/2 z-10 h-7 w-20 -translate-x-1/2 bg-[rgb(233_224_194/0.8)] shadow-[0_1px_2px_rgb(20_20_18/0.12)]"
         />
         <div className={cn("bg-surface relative overflow-hidden", shape)}>
           {missing ? (
@@ -80,7 +80,7 @@ export function Snapshots({ photos }: { photos: Snapshot[] }) {
     <Reveal
       as="ul"
       stagger={0.09}
-      className="mt-14 grid grid-cols-2 items-start gap-x-5 gap-y-10 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-7"
+      className="mt-14 grid grid-cols-1 items-start gap-x-8 gap-y-12 sm:grid-cols-2 sm:gap-y-14 lg:gap-x-12"
       data-inspect="box"
       data-inspect-name="snapshots"
     >

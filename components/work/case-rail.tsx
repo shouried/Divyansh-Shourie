@@ -35,7 +35,7 @@ export function CaseRail({ items }: { items: Item[] }) {
                 onClick={() => scrollTo(`[data-frame="${item.id}"]`, -88)}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "label group flex items-center gap-3 py-1.5 whitespace-nowrap transition-colors",
+                  "label group flex items-center gap-3 py-3 whitespace-nowrap transition-colors lg:py-1.5",
                   isActive ? "text-fg" : "text-fg/50 hover:text-fg",
                 )}
               >

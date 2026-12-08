@@ -6,10 +6,12 @@ import type { CSSProperties } from "react";
  * state; the prototype walks one path through onboarding, so the choices
  * along it (build from scratch, Restaurants, do it yourself, all four
  * recommended features, table booking) are fixed. Only the screen, the
- * purpose chip and the finish-setup queue vary.
+ * purpose chip and the finish-setup queue vary. The desktop frame
+ * (`desktop-model.ts`) shares this state and these constants.
  */
 
 export type Screen =
+  | "signup"
   | "welcome"
   | "type"
   | "ob1"
@@ -22,7 +24,8 @@ export type Screen =
   | "dash";
 
 /** The one element on each step that advances the prototype. */
-export type HotId = "google" | "create" | "chip" | "next" | "save" | "hours" | "publish" | "dash";
+export type HotId =
+  "google" | "create" | "chip" | "next" | "save" | "hours" | "publish" | "dash";
 
 export type HotProps = {
   "data-hot"?: string;
@@ -57,10 +60,10 @@ export const INTER = "var(--font-inter), sans-serif";
 /** A subset of Material Symbols Rounded, self-hosted (globals.css). */
 export const SYMBOLS = "'Stride Symbols'";
 
-const EASE = "cubic-bezier(.65,0,.15,1)";
-const A = "/work/stride/proto/";
+export const EASE = "cubic-bezier(.65,0,.15,1)";
+export const ASSETS = "/work/stride/proto/";
 
-const CHIPS = [
+export const CHIPS = [
   { label: "Travel", icon: "ic-plane.svg", w: 16.2, h: 16.2 },
   { label: "Education", icon: "ic-education.svg", w: 20, h: 16.2 },
   { label: "Music", icon: "ic-music-stroke.svg", w: 13.7, h: 12.9 },
@@ -79,15 +82,21 @@ const M_GEO: Partial<Record<Screen, { top: number; r: number }>> = {
   welcome: { top: 480, r: 30 },
   type: { top: 348, r: 30 },
 };
-const OB_STEP: Partial<Record<Screen, number>> = { ob1: 1, ob2: 2, ob3: 3, feat: 4, action: 5 };
+export const OB_STEP: Partial<Record<Screen, number>> = {
+  ob1: 1,
+  ob2: 2,
+  ob3: 3,
+  feat: 4,
+  action: 5,
+};
 
-const FEATURES = [
+export const FEATURES = [
   ["event_available", "Table booking", "Integrate table booking solutions"],
   ["restaurant", "Food order", "Integrate food ordering solutions to website"],
   ["receipt_long", "Menu", "Upload and manage your menu"],
   ["chat_bubble", "Messenger & Chat", "Add a chat widget to your website"],
 ] as const;
-const EXTRAS = [
+export const EXTRAS = [
   ["Newsletter", "mail"],
   ["Reviews", "star_rate"],
   ["Gallery", "photo_library"],
@@ -96,7 +105,7 @@ const EXTRAS = [
   ["Analytics", "insights"],
 ] as const;
 /** Label, glyph, and whether it is unavailable on the plan. */
-const ACTIONS = [
+export const ACTIONS = [
   ["Table booking", "event_available", false],
   ["Contact", "call", false],
   ["Feature products & services", "shopping_bag", false],
@@ -107,8 +116,8 @@ const ACTIONS = [
   ["Room booking", "meeting_room", false],
   ["Blog", "article", false],
 ] as const;
-const MAIN_ACTION = "Table booking";
-const PREVIEW_LABEL = "Book a table";
+export const MAIN_ACTION = "Table booking";
+export const PREVIEW_LABEL = "Book a table";
 
 /** The finish-setup queue: the details a site cannot go live without. */
 export const CP_QUEUE = [
@@ -160,7 +169,11 @@ export const CP_QUEUE = [
 ] as const;
 export const HOURS = CP_QUEUE[3].value;
 
-const symbol = (fontSize: number, color: string, weight = 300): CSSProperties => ({
+export const symbol = (
+  fontSize: number,
+  color: string,
+  weight = 300,
+): CSSProperties => ({
   fontFamily: SYMBOLS,
   fontVariationSettings: `'wght' ${weight}`,
   fontSize,
@@ -247,7 +260,7 @@ export function view(st: State) {
         height: c.h * 0.9,
         flexShrink: 0,
         display: "block",
-        backgroundImage: `url(${A}${c.icon})`,
+        backgroundImage: `url(${ASSETS}${c.icon})`,
         backgroundSize: "contain",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
@@ -315,7 +328,12 @@ export function view(st: State) {
       boxShadow: "inset 0 0 0 0.5px #E5E4E5",
     } satisfies CSSProperties,
     glyph: symbol(17, "#0A0A0C"),
-    ink: { fontFamily: OUTFIT, fontWeight: 400, fontSize: 13, color: "#0A0A0C" } satisfies CSSProperties,
+    ink: {
+      fontFamily: OUTFIT,
+      fontWeight: 400,
+      fontSize: 13,
+      color: "#0A0A0C",
+    } satisfies CSSProperties,
   }));
 
   const actionChipsM = ACTIONS.map(([label, icon, disabled]) => {
@@ -338,7 +356,12 @@ export function view(st: State) {
         transition: `background .25s ${EASE}, box-shadow .25s ${EASE}`,
       } satisfies CSSProperties,
       glyph: symbol(17, ink),
-      ink: { fontFamily: OUTFIT, fontWeight: 400, fontSize: 13, color: ink } satisfies CSSProperties,
+      ink: {
+        fontFamily: OUTFIT,
+        fontWeight: 400,
+        fontSize: 13,
+        color: ink,
+      } satisfies CSSProperties,
     };
   });
 
@@ -602,7 +625,12 @@ export function view(st: State) {
         background: "#FFFFFF",
         boxShadow: "inset 0 0 0 1px #E4E4E8",
       } satisfies CSSProperties,
-      ink: { fontFamily: OUTFIT, fontWeight: 400, fontSize: 14, color: "#0A0A0C" } satisfies CSSProperties,
+      ink: {
+        fontFamily: OUTFIT,
+        fontWeight: 400,
+        fontSize: 14,
+        color: "#0A0A0C",
+      } satisfies CSSProperties,
     })),
     cpCounterText: !cpTask
       ? ""
@@ -661,7 +689,12 @@ export function view(st: State) {
       borderTop: "1px solid #F1F1F4",
     } satisfies CSSProperties,
     cpSavedGlyph: { ...symbol(16, "#17B26A"), flexShrink: 0 } satisfies CSSProperties,
-    cpSavedInk: { fontFamily: OUTFIT, fontWeight: 400, fontSize: 14, color: "#414143" } satisfies CSSProperties,
+    cpSavedInk: {
+      fontFamily: OUTFIT,
+      fontWeight: 400,
+      fontSize: 14,
+      color: "#414143",
+    } satisfies CSSProperties,
     cpSavedEditInk: {
       fontFamily: OUTFIT,
       fontWeight: 400,
@@ -722,7 +755,7 @@ export function view(st: State) {
       top: 0,
       width: 375,
       height: 812,
-      background: `url(${A}cafe-photo.png) 49.902% -59.163% / 126.026% 87.302% no-repeat, url(${A}cafe-base.png) center / cover no-repeat`,
+      background: `url(${ASSETS}cafe-photo.png) 49.902% -59.163% / 126.026% 87.302% no-repeat, url(${ASSETS}cafe-base.png) center / cover no-repeat`,
       opacity: tgt === "welcome" ? 1 : 0,
       transform: tgt === "welcome" ? "scale(1)" : "scale(1.04)",
       transition: `opacity .6s ${EASE}, transform .9s ${EASE}`,
@@ -734,8 +767,10 @@ export function view(st: State) {
       width: 375,
       height: 812,
       background:
-        (tgt === "type" ? `url(${A}bg16.jpg) 56.161% -17.846% / 202.082% 61.350% no-repeat, ` : "") +
-        `url(${A}cafe-photo.png) 50.022% 50% / 144.356% 100% no-repeat, url(${A}cafe-base.png) center / cover no-repeat`,
+        (tgt === "type"
+          ? `url(${ASSETS}bg16.jpg) 56.161% -17.846% / 202.082% 61.350% no-repeat, `
+          : "") +
+        `url(${ASSETS}cafe-photo.png) 50.022% 50% / 144.356% 100% no-repeat, url(${ASSETS}cafe-base.png) center / cover no-repeat`,
       opacity: tgt === "type" ? 1 : 0,
       transform: tgt === "type" ? "scale(1)" : "scale(1.05)",
       transition: `opacity .6s ${EASE}, transform .9s ${EASE}`,
