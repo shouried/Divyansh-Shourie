@@ -142,38 +142,50 @@ function Section({
 }
 
 /**
- * Bullets as small illustrated cards. Five sit as three over two on wide
- * screens; on phones each card lays its drawing beside the text.
+ * Bullets as small numbered cards, each with its drawing. They size to the
+ * column, not the window: a row each when narrow (drawing beside the text),
+ * two across, then five as three over two.
  */
-function PainCards({ cards }: { cards: { art: PainArtId; text: string }[] }) {
+function PainCards({
+  cards,
+}: {
+  cards: { art: PainArtId; title: string; text: string }[];
+}) {
   const n = cards.length;
   return (
-    <Reveal
-      as="ul"
-      stagger={0.08}
-      className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4"
-    >
-      {cards.map((card, i) => (
-        <li
-          key={card.text}
-          data-inspect="box"
-          data-inspect-name="card / pain"
-          className={cn(
-            "group text-ink flex items-center gap-5 rounded-[1.25rem] bg-[var(--tint)] p-4 sm:flex-col sm:items-stretch sm:gap-6 sm:p-6",
-            n % 2 === 1 && i === n - 1 && "sm:col-span-2",
-            n % 3 === 2 && i >= n - 2 ? "lg:col-span-3" : "lg:col-span-2",
-          )}
-        >
-          <PainArt
-            id={card.art}
-            className="h-auto w-24 shrink-0 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[var(--ease-out-expo)] motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-2 sm:mx-auto sm:h-32 sm:w-auto"
-          />
-          <p className="display-tight text-[1.05rem] leading-snug lg:text-lg">
-            {card.text}
-          </p>
-        </li>
-      ))}
-    </Reveal>
+    <div className="@container mt-10">
+      <Reveal
+        as="ul"
+        stagger={0.08}
+        className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[58rem]:grid-cols-6"
+      >
+        {cards.map((card, i) => (
+          <li
+            key={card.art}
+            data-inspect="box"
+            data-inspect-name="card / pain"
+            className={cn(
+              "text-ink hairline flex items-center gap-4 rounded-2xl border bg-[#fff] p-3 @min-[40rem]:flex-col @min-[40rem]:items-stretch @min-[40rem]:gap-4 @min-[40rem]:p-4",
+              n % 2 === 1 && i === n - 1 && "@min-[40rem]:col-span-2",
+              n % 3 === 2 && i >= n - 2
+                ? "@min-[58rem]:col-span-3"
+                : "@min-[58rem]:col-span-2",
+            )}
+          >
+            <div className="aspect-[6/5] w-24 shrink-0 @min-[40rem]:aspect-auto @min-[40rem]:h-32 @min-[40rem]:w-full">
+              <PainArt id={card.art} className="h-full w-full" />
+            </div>
+            <div className="min-w-0">
+              <span className="label text-accent block text-[0.6875rem]">{pad(i)}</span>
+              <h3 className="display-tight mt-1.5 text-lg leading-tight">
+                {card.title}
+              </h3>
+              <p className="text-muted mt-1 text-sm leading-snug">{card.text}</p>
+            </div>
+          </li>
+        ))}
+      </Reveal>
+    </div>
   );
 }
 

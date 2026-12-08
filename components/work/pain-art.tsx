@@ -1,190 +1,226 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { motion } from "@/lib/motion";
 import type { PainArtId } from "@/content/work";
 
-const PAPER = "var(--paper)";
+const PAPER = "#fff";
 const ACCENT = "var(--accent)";
 
-/** Twelve ticks round the clock face; the quarters run longer. */
-const TICKS = Array.from({ length: 12 }, (_, i) => {
-  const a = (i * Math.PI) / 6;
-  const r2 = i % 3 === 0 ? 38 : 35;
-  const p = (r: number) =>
-    `${(80 + r * Math.sin(a)).toFixed(1)} ${(60 - r * Math.cos(a)).toFixed(1)}`;
-  return `M${p(31)} L${p(r2)}`;
-}).join(" ");
+/** The line everything stands on. */
+const GROUND = <path d="M34 106 H126" />;
 
-/** Calendar cells, most of them already crossed off. */
-const DAYS = Array.from({ length: 15 }, (_, i) => ({
-  x: 20 + (i % 5) * 13,
-  y: 58 + Math.floor(i / 5) * 15,
-  state: i < 13 ? "gone" : i === 13 ? "today" : "ahead",
-}));
+/** A small motion mark beside a drawing, either side. */
+function Tick({ x, y, side }: { x: number; y: number; side: "l" | "r" }) {
+  return (
+    <path className="pa-tick" d={`M${x} ${y - 5} q${side === "l" ? -3 : 3} 5 0 10`} />
+  );
+}
+
+/** The three columns of bricks in the calendar drawing. */
+const BRICK_X = [45, 69, 93];
+
+/** One sock, drawn at the origin. */
+const SOCK =
+  "M0 0 V34 C0 41 4 44 10 44 H21 C25 44 27 41 27 38 C27 35 25 33 21 33 H13 V0 Z";
 
 const ART: Record<PainArtId, ReactNode> = {
-  // Painful to build and keep up: a teetering stack, patched.
   stack: (
     <>
-      <path d="M26 109 H134" />
-      <rect x="56" y="87" width="48" height="21" rx="3" fill={PAPER} />
-      <rect
-        x="58"
-        y="66"
-        width="44"
-        height="21"
-        rx="3"
-        fill={PAPER}
-        transform="rotate(-4 80 76)"
-      />
-      <rect
-        x="62"
-        y="46"
-        width="44"
-        height="20"
-        rx="3"
-        fill={PAPER}
-        transform="rotate(5 84 56)"
-      />
-      <rect
-        x="68"
-        y="25"
-        width="40"
-        height="20"
-        rx="3"
-        fill={ACCENT}
-        transform="rotate(-11 88 35)"
-      />
-      <g transform="rotate(-28 71 77)">
-        <rect x="60" y="73" width="23" height="8" rx="4" fill={PAPER} />
-        <path d="M68 73 v8 M75 73 v8" />
+      {GROUND}
+      <rect x="57" y="90" width="46" height="16" rx="3" fill={PAPER} />
+      <g className="pa-sway">
+        <g transform="rotate(-4 80 82)">
+          <rect x="59" y="74" width="42" height="16" rx="3" fill={PAPER} />
+          <path d="M72 85 l6 -5 M76 87 l6 -5" />
+        </g>
+        <rect
+          x="60"
+          y="58"
+          width="42"
+          height="16"
+          rx="3"
+          fill={PAPER}
+          transform="rotate(4 81 66)"
+        />
+        <g className="pa-slip">
+          <rect
+            x="61"
+            y="41"
+            width="40"
+            height="16"
+            rx="3"
+            fill={ACCENT}
+            transform="rotate(-8 81 49)"
+          />
+        </g>
       </g>
-      <path d="M117 21 q5 5 2 11 M124 16 q8 8 3 18 M52 27 q-5 5 -1 11" />
+      <Tick x={51} y={46} side="l" />
+      <Tick x={112} y={42} side="r" />
     </>
   ),
-  // Variables by hand take hours: colour, type and spacing round a clock.
   clock: (
     <>
-      <path d={TICKS} />
-      <circle cx="80" cy="60" r="26" fill={PAPER} />
-      <path d="M80 60 V42 M80 60 L92 67" />
-      <circle cx="80" cy="60" r="2.4" fill="currentColor" />
-      <rect x="16" y="20" width="22" height="22" rx="5" fill={ACCENT} />
-      <text
-        x="120"
-        y="41"
-        fill="currentColor"
+      {GROUND}
+      <path
+        className="pa-sand-top"
+        d="M70 42 H90 L80 62 Z"
+        fill={ACCENT}
         stroke="none"
-        fontSize="21"
-        style={{ fontFamily: "var(--font-display-stack)" }}
-      >
-        Aa
-      </text>
-      <path d="M16 96 v14 M44 96 v14 M20 103 H40 M25 99 l-4 4 4 4 M35 99 l4 4 -4 4" />
-      <path d="M122 90 h18 M122 114 h18 M125 90 c0 9 12 8 12 12 s-12 3 -12 12 M137 90 c0 9 -12 8 -12 12 s12 3 12 12" />
+      />
+      <path className="pa-stream" d="M80 66 V88" stroke={ACCENT} strokeWidth={1.6} />
+      <path
+        className="pa-sand"
+        d="M68 99.5 C70 91 75 87 80 87 C85 87 90 91 92 99.5 Z"
+        fill={ACCENT}
+        stroke="none"
+      />
+      <g className="pa-glass">
+        <path d="M66 32 C66 50 78 56 78 66 C78 76 66 82 66 100 M94 32 C94 50 82 56 82 66 C82 76 94 82 94 100" />
+        <rect x="61" y="26" width="38" height="6" rx="2" fill={PAPER} />
+        <rect x="61" y="100" width="38" height="6" rx="2" fill={PAPER} />
+      </g>
+      <Tick x={52} y={62} side="l" />
+      <Tick x={108} y={62} side="r" />
     </>
   ),
-  // Consistency by eye: two buttons match, the third drifted.
   mismatch: (
     <>
-      <rect x="22" y="18" width="62" height="20" rx="10" fill={ACCENT} />
-      <path d="M40 28 h26" stroke={PAPER} />
-      <rect x="22" y="47" width="62" height="20" rx="10" fill={ACCENT} />
-      <path d="M40 57 h26" stroke={PAPER} />
-      <path d="M96 28 l4 4 8 -9 M96 57 l4 4 8 -9" />
-      <rect
-        x="28"
-        y="80"
-        width="70"
-        height="18"
-        rx="2"
-        fill={PAPER}
-        transform="rotate(-4 63 89)"
-      />
-      <path d="M44 89 h30" transform="rotate(-4 63 89)" />
-      <circle cx="106" cy="89" r="18" fill={PAPER} fillOpacity={0.4} />
-      <path d="M119 102 L134 116" strokeWidth={5} />
-      <path d="M131 70 l6 -6 M134 80 h8 M126 64 l2 -8" stroke="var(--redline)" />
+      {GROUND}
+      <path d="M36 28 Q80 40 124 28" />
+      <g className="pa-sock">
+        <path d={SOCK} transform="translate(56 34)" fill={PAPER} />
+        <rect x="58.5" y="27" width="8" height="13" rx="2" fill={PAPER} />
+      </g>
+      <g className="pa-sock pa-sock-b">
+        <path d={SOCK} transform="translate(88 34)" fill={ACCENT} />
+        <rect x="90.5" y="27" width="8" height="13" rx="2" fill={PAPER} />
+      </g>
+      <Tick x={49} y={58} side="l" />
+      <Tick x={122} y={58} side="r" />
     </>
   ),
-  // Old files, new brand: repainting the stack one sheet at a time.
   repaint: (
     <>
-      <path d="M30 32 H80 L92 44 V114 H30 Z" fill={PAPER} />
-      <path d="M40 22 H90 L102 34 V106 H40 Z" fill={PAPER} />
-      <path d="M41.5 36 H100.5 V58 H41.5 Z" fill={ACCENT} stroke="none" />
-      <path d="M90 22 V34 H102" fill={PAPER} />
-      <path d="M48 82 H86 M48 90 H92 M48 98 H76" />
-      <rect x="34" y="58" width="74" height="14" rx="7" fill={PAPER} />
-      <path d="M108 65 H118 V45 L127 31" />
-      <rect
-        x="122"
-        y="9"
-        width="10"
-        height="22"
-        rx="4"
-        fill="currentColor"
-        transform="rotate(35 127 31)"
-      />
+      {GROUND}
+      <g className="pa-cap">
+        <rect x="62" y="36" width="10" height="8" rx="2.5" fill={PAPER} />
+        <path d="M72 40 h4" />
+      </g>
+      <rect x="58" y="44" width="18" height="9" rx="2" fill={PAPER} />
+      <rect x="54" y="53" width="26" height="53" rx="3" fill={PAPER} />
+      <g fill={ACCENT} stroke="none">
+        {[
+          [85, 37, 2.2],
+          [91, 31, 2.6],
+          [92, 41, 2.2],
+          [98, 26, 2.4],
+          [99, 36, 2.8],
+          [105, 30, 2.4],
+          [104, 20, 2.2],
+          [108, 40, 2],
+        ].map(([cx, cy, r], i) => (
+          <circle
+            key={`${cx}-${cy}`}
+            className="pa-dot"
+            cx={cx}
+            cy={cy}
+            r={r}
+            style={{
+              animationDelay: `${0.12 * i}s`,
+            }}
+          />
+        ))}
+      </g>
+      <Tick x={46} y={74} side="l" />
+      <Tick x={119} y={28} side="r" />
     </>
   ),
-  // A library from scratch takes weeks: days crossed off, one button drawn.
   calendar: (
     <>
-      <rect x="12" y="26" width="74" height="80" rx="6" fill={PAPER} />
-      <path d="M12 32 a6 6 0 0 1 6 -6 H80 a6 6 0 0 1 6 6 V44 H12 Z" fill={ACCENT} />
-      <path d="M28 19 v13 M70 19 v13" strokeWidth={3} />
-      {DAYS.map((d) =>
-        d.state === "gone" ? (
-          <path
-            key={`${d.x}-${d.y}`}
-            d={`M${d.x - 3} ${d.y - 3} l6 6 m0 -6 l-6 6`}
-            strokeWidth={1.8}
-          />
-        ) : (
-          <circle
-            key={`${d.x}-${d.y}`}
-            cx={d.x}
-            cy={d.y}
-            r={d.state === "today" ? 4.5 : 1.2}
-            fill={d.state === "today" ? ACCENT : "currentColor"}
-            strokeWidth={d.state === "today" ? 1.8 : 0}
-          />
-        ),
-      )}
+      {GROUND}
+      {BRICK_X.map((x) => (
+        <rect key={x} x={x} y="94" width="22" height="12" rx="2" fill={PAPER} />
+      ))}
+      <rect x="57" y="82" width="22" height="12" rx="2" fill={PAPER} />
+      <rect x="81" y="82" width="22" height="12" rx="2" strokeDasharray="3 3" />
+      {BRICK_X.map((x) => (
+        <rect
+          key={x}
+          x={x}
+          y="70"
+          width="22"
+          height="12"
+          rx="2"
+          strokeDasharray="3 3"
+        />
+      ))}
+      {BRICK_X.map((x, i) => (
+        <rect
+          key={x}
+          className={`pa-lay pa-lay-${i + 1}`}
+          x={x}
+          y="70"
+          width="22"
+          height="12"
+          rx="2"
+          fill={PAPER}
+        />
+      ))}
       <rect
-        x="98"
-        y="74"
-        width="44"
-        height="18"
-        rx="9"
-        strokeDasharray="3 4"
-        strokeWidth={1.8}
+        className="pa-brick"
+        x="81"
+        y="44"
+        width="22"
+        height="12"
+        rx="2"
+        fill={ACCENT}
       />
-      <path d="M132 74 H107 A9 9 0 0 0 107 92 H118" />
-      <path d="M140.5 68.1 L155.5 42.1 L148.5 38.1 L133.5 64.1 Z" fill={ACCENT} />
-      <path d="M133 73 L140.5 68.1 L133.5 64.1 Z" fill={PAPER} />
-      <path d="M152.5 47.3 L145.5 43.3" />
+      <g className="pa-brick-ticks">
+        <Tick x={73} y={50} side="l" />
+        <Tick x={111} y={49} side="r" />
+      </g>
     </>
   ),
 };
 
 /**
- * Small line drawings for the problem cards, in the site's own inks: ink
- * strokes, paper fills, one accent. Decorative; the card text carries the
- * meaning.
+ * Line drawings for the problem cards: ink strokes, white fills, one accent.
+ * Each moves a little (a stack swaying, sand running, a sock that does not
+ * match, paint splatter, bricks being laid) while it is on screen, through
+ * the pa-* keyframes in globals.css; under reduced motion they stay still.
  */
 export function PainArt({ id, className }: { id: PainArtId; className?: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || motion.reduce) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.setAttribute("data-live", "");
+        else el.removeAttribute("data-live");
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <svg
-      viewBox="0 0 160 120"
+      ref={ref}
+      viewBox="0 0 120 100"
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.4}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      data-art={id}
+      className={["pain-art", className].filter(Boolean).join(" ")}
     >
-      {ART[id]}
+      <g transform="translate(-20 -12)">{ART[id]}</g>
     </svg>
   );
 }

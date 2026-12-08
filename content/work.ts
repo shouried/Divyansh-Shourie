@@ -65,8 +65,8 @@ export type Block =
       heading: string;
       paragraphs: string[];
       bullets?: string[];
-      /** Bullets as small illustrated cards; rendered in place of `bullets`. */
-      cards?: { art: PainArtId; text: string }[];
+      /** Bullets as small numbered, illustrated cards; rendered in place of `bullets`. */
+      cards?: { art: PainArtId; title: string; text: string }[];
       after?: string[];
       statement?: string;
       figure?: Figure;
@@ -927,23 +927,28 @@ export const projects: Project[] = [
         cards: [
           {
             art: "stack",
-            text: "Creating and maintaining a design system is genuinely painful",
+            title: "Fragile to maintain",
+            text: "Every fix risks another break.",
           },
           {
             art: "clock",
-            text: "Manually creating variables for color, typography, and spacing takes hours",
+            title: "Variables take hours",
+            text: "Every token set up by hand.",
           },
           {
             art: "mismatch",
-            text: "Keeping existing designs consistent is tedious and error-prone",
+            title: "Consistency is manual",
+            text: "Checked file by file.",
           },
           {
             art: "repaint",
-            text: "Updating old files to match new brand guidelines is a nightmare",
+            title: "Rebrands mean rework",
+            text: "Everything repainted by hand.",
           },
           {
             art: "calendar",
-            text: "Building a component library from scratch takes weeks",
+            title: "Libraries take weeks",
+            text: "Components built from scratch.",
           },
         ],
         after: [
@@ -1001,6 +1006,16 @@ export const projects: Project[] = [
             ],
           },
           {
+            title: "Every inconsistency, found and named",
+            body: "A full audit of the page's styles: 100 issues across 202 components, sorted by category from colors to layout. Each undocumented value gets matched to a suggested token, ready to apply in one click or fix all at once.",
+            images: [
+              {
+                src: "/work/bloq/fix-a-page.png",
+                alt: "Bloq's fix-a-page screen: 100 issues across 202 components, and a missing grey matched to a suggested token",
+              },
+            ],
+          },
+          {
             title: "A customizable component kit, not a static library",
             body: "Buttons, inputs, tabs and badges come with real, editable rules (size, hierarchy, icon treatment, corner radius, text style), all tied back to tokens instead of hardcoded values.",
             images: [
@@ -1011,22 +1026,12 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "A synced pipeline, not a static handoff",
-            body: "Design Tokens → Supernova for documentation and token management → Bloq, which exports tokens to GitHub as automated pull requests, so the system doesn't drift out of sync with code.",
+            title: "A naming structure that actually holds",
+            body: "A consistent pattern across every token: role first, then the swatch it resolves to, so a token is never named after its hex. Text and background tokens are grouped by purpose, making the whole system easy to scan, extend, and hand off to a team.",
             images: [
               {
-                src: "/work/bloq/libraries.png",
-                alt: "Bloq's libraries: published, versioned token libraries with their token counts",
-              },
-            ],
-          },
-          {
-            title: "A chatbot so engineers stop asking me directly",
-            body: 'A Chatwoot chatbot embedded in the documentation, so engineers can ask "What button dimensions are we using?" and get an answer without pinging me.',
-            images: [
-              {
-                src: "/work/bloq/fix-a-frame.png",
-                alt: "Bloq's fix-a-frame screen: pick one of a page's top-level frames to scan for issues",
+                src: "/work/bloq/nomenclature.png",
+                alt: "Bloq's naming structure: the color.group.value pattern, with text and background tokens grouped by purpose",
               },
             ],
           },
