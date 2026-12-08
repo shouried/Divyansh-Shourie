@@ -18,6 +18,50 @@ type Step = {
 const LINE = 0.55;
 
 /**
+ * A phone around a screen capture: body, side buttons, the status bar and the
+ * Dynamic Island, all sized in container units (`.iphone` in globals.css) so
+ * it scales with the column. The capture fills the view under the status bar.
+ */
+function IPhone({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("iphone", className)}>
+      <div className="iphone__body">
+        <span className="iphone__btn iphone__btn--action" aria-hidden="true" />
+        <span className="iphone__btn iphone__btn--up" aria-hidden="true" />
+        <span className="iphone__btn iphone__btn--down" aria-hidden="true" />
+        <span className="iphone__btn iphone__btn--power" aria-hidden="true" />
+        <div className="iphone__screen">
+          <div className="iphone__status" aria-hidden="true">
+            <span className="iphone__time">9:41</span>
+            <span className="iphone__island" />
+            <svg viewBox="0 0 66 12" className="iphone__icons">
+              <rect x="0" y="8" width="3" height="4" rx="1" />
+              <rect x="4.5" y="6" width="3" height="6" rx="1" />
+              <rect x="9" y="3.5" width="3" height="8.5" rx="1" />
+              <rect x="13.5" y="1" width="3" height="11" rx="1" />
+              <path d="M29 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0zM31.3 5.8a6.6 6.6 0 0 1 8.4 0l-1.4 1.5a4.6 4.6 0 0 0-5.6 0zM33.6 8.4a3 3 0 0 1 3.8 0L35.5 10.5z" />
+              <rect
+                x="46"
+                y="1"
+                width="17"
+                height="10"
+                rx="2.6"
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.4"
+              />
+              <rect x="47.7" y="2.7" width="13.6" height="6.6" rx="1.4" />
+              <path d="M64.3 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" fillOpacity="0.45" />
+            </svg>
+          </div>
+          <div className="iphone__view">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * A pinned screen beside a column of steps. Each step lights up as its copy
  * crosses the reading line and the screen crossfades to that step's image;
  * the step before it has already scrolled away by then. A step with several
@@ -87,6 +131,34 @@ export function ScrollSteps({
   const step = beats[active] ?? 0;
   const shown = shotAt[active] ?? 0;
   const last = pad(items.length - 1);
+  const phone = shape === "phone";
+
+  // Screens are denser than the column: the live one opens full size.
+  const screen = (
+    <a
+      href={shots[shown]?.src}
+      target="_blank"
+      rel="noreferrer"
+      data-cursor="Open"
+      aria-label={`Open full size: ${shots[shown]?.alt ?? ""}`}
+      className="absolute inset-0 rounded-[inherit]"
+    >
+      {shots.map((shot, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={shot.src}
+          src={shot.src}
+          alt={shot.alt}
+          draggable={false}
+          className={cn(
+            "steps__shot absolute inset-0 h-full w-full rounded-[inherit]",
+            phone ? "object-cover object-top" : "object-contain",
+            i === shown && "is-active",
+          )}
+        />
+      ))}
+    </a>
+  );
 
   return (
     <div ref={ref} className={cn("steps mt-16 lg:mt-20", `steps--${shape}`)}>
@@ -94,7 +166,10 @@ export function ScrollSteps({
         <div
           data-inspect="box"
           data-inspect-name="screen"
-          className="steps__screen border-ink/10 relative rounded-[1.25rem] border"
+          className={cn(
+            "steps__screen relative",
+            !phone && "border-ink/10 rounded-[1.25rem] border",
+          )}
         >
           {/* The frame's name, above it as on the canvas: clear of the screen. */}
           <span
@@ -103,29 +178,7 @@ export function ScrollSteps({
           >
             {pad(step)} / {last}
           </span>
-          {/* Screens are denser than the column: the live one opens full size. */}
-          <a
-            href={shots[shown]?.src}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor="Open"
-            aria-label={`Open full size: ${shots[shown]?.alt ?? ""}`}
-            className="absolute inset-0 rounded-[inherit]"
-          >
-            {shots.map((shot, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={shot.src}
-                src={shot.src}
-                alt={shot.alt}
-                draggable={false}
-                className={cn(
-                  "steps__shot absolute inset-0 h-full w-full rounded-[inherit] object-contain",
-                  i === shown && "is-active",
-                )}
-              />
-            ))}
-          </a>
+          {phone ? <IPhone>{screen}</IPhone> : screen}
         </div>
       </div>
 
@@ -171,20 +224,29 @@ export function ScrollSteps({
               {Array.from({ length: Math.max(0, n - 1) }, (_, j) => (
                 <div key={j} data-beat aria-hidden="true" className="steps__beat" />
               ))}
-              {item.images?.map((image) => (
-                <figure
-                  key={image.src}
-                  className="steps__inline border-ink/10 mt-6 overflow-hidden rounded-[1rem] border"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+              {item.images?.map((image) => {
+                const img = (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={image.src}
                     alt={image.alt}
                     loading="lazy"
                     className="block h-auto w-full"
                   />
-                </figure>
-              ))}
+                );
+                return phone ? (
+                  <figure key={image.src} className="steps__inline mt-8">
+                    <IPhone>{img}</IPhone>
+                  </figure>
+                ) : (
+                  <figure
+                    key={image.src}
+                    className="steps__inline border-ink/10 mt-6 overflow-hidden rounded-[1rem] border"
+                  >
+                    {img}
+                  </figure>
+                );
+              })}
             </li>
           );
         })}

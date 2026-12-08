@@ -3,7 +3,7 @@ import { StrideDemo } from "./stride-onboarding";
 import { CreatrDemo } from "./creatr-prompt";
 import { BloqDemo } from "./bloq-tokens";
 import { CreatrStudio } from "./creatr-studio";
-import { StrideStudio } from "./stride-studio";
+import { StrideDesktop, StrideStudio } from "./stride-studio";
 
 /** One living interface per case study. */
 export function Demo({ id, mini = false }: { id: DemoId; mini?: boolean }) {
@@ -11,5 +11,6 @@ export function Demo({ id, mini = false }: { id: DemoId; mini?: boolean }) {
   if (id === "creatr") return <CreatrDemo mini={mini} />;
   if (id === "creatr-studio") return <CreatrStudio />;
   if (id === "stride-studio") return <StrideStudio />;
+  if (id === "stride-desktop") return <StrideDesktop />;
   return <BloqDemo mini={mini} />;
 }
