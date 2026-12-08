@@ -26,8 +26,20 @@ export type Attempt = {
   won?: boolean;
 };
 
-/** Regions the company operates in: at the start, opened since, next. */
-export type Markets = { start: number; opened: number; pipeline: number };
+export type Region = { code: string; name: string };
+
+/** The rollout map: countries by grid code (see components/work/europe-grid.ts). */
+export type Regions = {
+  label: string;
+  /** Live before the change, already lit when the map arrives. */
+  before: Region[];
+  /** Opened after it, one at a time, in this order. */
+  opened: Region[];
+  /** Committed but not live yet. */
+  pipeline: Region[];
+  statement?: string;
+  caption?: string;
+};
 
 /** A screen recording in `public/`, with a still for before it plays. */
 export type Video = Shot & { poster: string; width: number; height: number };
@@ -200,7 +212,7 @@ export type Block =
       eyebrow?: string;
       heading: string;
       lead: string;
-      regions: Markets;
+      regions: Regions;
       why: { title: string; body: string }[];
       note?: string;
       outcomes?: { title: string; body: string }[];
@@ -826,7 +838,26 @@ export const projects: Project[] = [
         eyebrow: "10 · how success is measured",
         heading: "Success, measured against the brief",
         lead: "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
-        regions: { start: 2, opened: 4, pipeline: 3 },
+        // Which countries, and in what order, is unconfirmed: the case study
+        // gives only the counts (2 → 6, three in the pipeline).
+        regions: {
+          label: "Regions the company operates in",
+          before: [
+            { code: "B", name: "Belgium" },
+            { code: "F", name: "France" },
+          ],
+          opened: [
+            { code: "N", name: "Netherlands" },
+            { code: "G", name: "Germany" },
+            { code: "S", name: "Spain" },
+            { code: "I", name: "Italy" },
+          ],
+          pipeline: [
+            { code: "C", name: "Switzerland" },
+            { code: "A", name: "Austria" },
+            { code: "P", name: "Portugal" },
+          ],
+        },
         why: [
           {
             title: "Onboarding was the wall",
