@@ -6,12 +6,7 @@
 
 /** The `-studio` demos are guided prototypes rather than looping demos. */
 export type DemoId =
-  | "stride"
-  | "stride-studio"
-  | "stride-desktop"
-  | "creatr"
-  | "creatr-studio"
-  | "bloq";
+  "stride" | "stride-studio" | "stride-desktop" | "creatr" | "creatr-studio" | "bloq";
 
 /** Line drawings for illustrated problem cards (components/work/pain-art.tsx). */
 export type PainArtId = "stack" | "clock" | "mismatch" | "repaint" | "calendar";
@@ -74,8 +69,9 @@ export type Block =
       cards?: { art: PainArtId; text: string }[];
       after?: string[];
       statement?: string;
-      /** Closes the section, after the statement. */
       figure?: Figure;
+      /** The "round and round" loop diagram (problem-loop.tsx), before the statement. */
+      loop?: { label: string; caption?: string };
     }
   | {
       type: "reframe";
@@ -194,19 +190,20 @@ export type Block =
     }
   | {
       /**
-       * Success measured against the brief: the regions figure, numbered
-       * points, a note, then smaller outcomes "along the way".
+       * Success measured against the brief: the regions the company operates
+       * in, why they are the measure, a note, then smaller outcomes "along
+       * the way".
        */
-      type: "outcome";
+      type: "markets";
       id: string;
       nav: string;
       eyebrow?: string;
       heading: string;
-      paragraphs: string[];
-      markets: Markets;
-      points: { title: string; body: string }[];
+      lead: string;
+      regions: Markets;
+      why: { title: string; body: string }[];
       note?: string;
-      along?: { label: string; items: { title: string; body: string }[] };
+      outcomes?: { title: string; body: string }[];
     }
   | {
       /** Where the product shipped: a launch card with the official badge. */
@@ -330,15 +327,13 @@ export const projects: Project[] = [
         paragraphs: [
           "Early-stage teams and product managers don't struggle with ideas; they struggle with the distance between an idea and something visual enough to test, pitch, or hand to engineering. In two months of interviews with 80+ founders, product leads, and indie hackers, the same pattern repeated: ideas lived in docs, whiteboard photos, and Slack threads. Turning them into screens meant either waiting on a designer or fighting a tool built for one.",
         ],
+        loop: {
+          label: "How products got built · round and round",
+          caption:
+            "Idea to docs, feedback, docs again, wireframes, then designer, PM and dev, and back to docs. Every round is another week before anything can be tested, pitched or built.",
+        },
         statement:
           "The bet: collapse idea-to-interface from weeks to minutes, and you change who gets to build products.",
-        figure: {
-          src: "/work/creatr/problem-working-file.png",
-          alt: "A Figma working file mapping a PM's path from a prompt to screens: a product-type question, section-specific questions to refine the IA, an IA outline, and the resulting mobile layouts.",
-          width: 2489,
-          height: 1550,
-          label: "Working file · prompt → IA → screens",
-        },
       },
       {
         type: "reframe",
@@ -384,9 +379,9 @@ export const projects: Project[] = [
         items: [
           {
             title: "Generate on demand, not everything at once",
-            body: "Creatr produces 2–3 screens at a time, with one-click generation of the next screens in the flow, so users direct the product's growth instead of receiving a 25-screen assumption dump.",
+            body: "Creatr generates 2 to 3 screens at a time, with one-click generation for what comes next, so users steer the product's growth instead of getting dumped 25 screens of assumptions.",
             aside:
-              "My call specifically, traced to a CS conversation with an ex-Disney/ESPN PM who wanted control back from AI. I pushed to cut batch generation over chasing a flashier one-shot demo.",
+              "Traced to a customer call with an ex-Disney/ESPN PM who wanted control back from AI.",
             images: [
               {
                 src: "/work/creatr/built-01-new-build.png",
@@ -395,8 +390,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "The pipeline, demoted to tools",
-            body: "PRD parsing and wireframing (our original core product) survived as optional tools for users who wanted structure, instead of a mandatory journey everyone had to march through.",
+            title: "A brief that asks before it assumes",
+            body: "A one-line idea becomes a real starting point through a few targeted questions: who it's for, how deep the document should go, and what context to pull from. Answer in your own words or pick a suggestion, and the PRD drafts from there.",
             images: [
               {
                 src: "/work/creatr/built-02-brief.png",
@@ -405,8 +400,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "Flows first, then screens",
-            body: "Wireframes start from user flows, not pages. Each selected feature splits into the flows a user would actually walk, and each flow into its screens, so the product's structure can be read and corrected at a glance, before any visual design is generated.",
+            title: "Every flow, broken into screens",
+            body: "A feature like Activity tracking splits into its real user flows: starting a GPS-tracked activity, tracking indoors, logging manually, syncing with a wearable. Each flow maps out its own screens automatically, ready to generate full designs from.",
             images: [
               {
                 src: "/work/creatr/built-03-flow-map.png",
@@ -415,9 +410,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            title: "Your design system, not ours",
-            tag: "Later versions",
-            body: 'Teams could upload their design system, and Creatr generated screens in their components and tokens, turning output from "nice mockup" into "usable artifact." Generic components made output hard to visualize as their own product, and new projects meant unfamiliar components each time: the opposite of how real teams reuse a fixed set.',
+            title: "Screens you can actually edit",
+            body: "A real design editor, not just a preview: select any screen, layer, or section and ask for changes directly. Request layout options, adjust type or spacing, or apply an edit across every instance at once, all without leaving the canvas.",
             images: [
               {
                 src: "/work/creatr/built-04-design-editor.png",
@@ -468,10 +462,21 @@ export const projects: Project[] = [
         ],
         // From the designer's Drive; the two screen grabs are 2:1.
         photos: [
-          { src: "/work/creatr/room-01.jpg", hint: "the first flows, on the whiteboard" },
-          { src: "/work/creatr/room-02.jpg", hint: "a call with a client", shape: "wide" },
+          {
+            src: "/work/creatr/room-01.jpg",
+            hint: "the first flows, on the whiteboard",
+          },
+          {
+            src: "/work/creatr/room-02.jpg",
+            hint: "a call with a client",
+            shape: "wide",
+          },
           { src: "/work/creatr/room-03.jpg", hint: "the pipeline, sketched" },
-          { src: "/work/creatr/room-04.jpg", hint: "the team, deciding", shape: "wide" },
+          {
+            src: "/work/creatr/room-04.jpg",
+            hint: "the team, deciding",
+            shape: "wide",
+          },
         ],
       },
       {
@@ -815,16 +820,14 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: "outcome",
+        type: "markets",
         id: "outcome",
         nav: "Outcome",
         eyebrow: "10 · how success is measured",
         heading: "Success, measured against the brief",
-        paragraphs: [
-          "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
-        ],
-        markets: { start: 2, opened: 4, pipeline: 3 },
-        points: [
+        lead: "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
+        regions: { start: 2, opened: 4, pipeline: 3 },
+        why: [
           {
             title: "Onboarding was the wall",
             body: "Sales-led onboarding wasn't just expensive, it was a hard dependency. Opening a country meant hiring people who spoke its language to walk every customer through setup, so market entry moved at hiring speed. Self-service doesn't make onboarding cheaper; it makes it language-scalable. The product does the explaining, in-language, with no one from the company on the call.",
@@ -839,23 +842,20 @@ export const projects: Project[] = [
           },
         ],
         note: "Specific performance metrics are covered by confidentiality.",
-        along: {
-          label: "Along the way",
-          items: [
-            {
-              title: "Reused",
-              body: "The one-decision-per-screen structure became the model for other flows, including an internal branding flow reworked to match.",
-            },
-            {
-              title: "Gated",
-              body: "Incomplete websites stopped going live, removing a recurring category of support back-and-forth.",
-            },
-            {
-              title: "Freed",
-              body: "Onboarding stopped requiring a human by default while keeping one available for anyone who wanted it.",
-            },
-          ],
-        },
+        outcomes: [
+          {
+            title: "Reused",
+            body: "The one-decision-per-screen structure became the model for other flows, including an internal branding flow reworked to match.",
+          },
+          {
+            title: "Gated",
+            body: "Incomplete websites stopped going live, removing a recurring category of support back-and-forth.",
+          },
+          {
+            title: "Freed",
+            body: "Onboarding stopped requiring a human by default while keeping one available for anyone who wanted it.",
+          },
+        ],
       },
     ],
   },

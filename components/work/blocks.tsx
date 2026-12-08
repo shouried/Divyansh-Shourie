@@ -12,6 +12,7 @@ import { Snapshots } from "@/components/work/snapshots";
 import { Compare } from "@/components/work/compare";
 import { AttemptsTimeline } from "@/components/work/attempts-timeline";
 import { MarketsFigure } from "@/components/work/markets-figure";
+import { ProblemLoop } from "@/components/work/problem-loop";
 
 /** The prompt-style eyebrow the case studies are written with. */
 function Eyebrow({ children }: { children: string }) {
@@ -105,7 +106,7 @@ function FigureFrame({ figure, tint }: { figure: Figure; tint: string }) {
             loading="lazy"
             className="block h-auto w-full"
           />
-          <span className="label bg-ink/85 text-paper absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.6rem] backdrop-blur-sm transition-colors group-hover:bg-accent">
+          <span className="label bg-ink/85 text-paper group-hover:bg-accent absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.6rem] backdrop-blur-sm transition-colors">
             Full size <span aria-hidden="true">↗</span>
           </span>
         </a>
@@ -207,8 +208,15 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
               className={block.cards ? "mt-10" : "mt-6"}
             />
           )}
-          {block.statement && <Statement>{block.statement}</Statement>}
           {block.figure && <FigureFrame figure={block.figure} tint={tint} />}
+          {block.loop && (
+            <ProblemLoop
+              label={block.loop.label}
+              caption={block.loop.caption}
+              tint={tint}
+            />
+          )}
+          {block.statement && <Statement>{block.statement}</Statement>}
         </Section>
       );
 
@@ -276,9 +284,7 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
                   >
                     {item.title}
                   </h3>
-                  <p className="text-fg/75 mt-2 leading-relaxed">
-                    {item.body}
-                  </p>
+                  <p className="text-fg/75 mt-2 leading-relaxed">{item.body}</p>
                 </div>
               </li>
             ))}
@@ -552,17 +558,21 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
         </Section>
       );
 
-    case "outcome":
+    case "markets":
       return (
         <Section block={block}>
           {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
           <Heading name={block.id}>{block.heading}</Heading>
-          <Paragraphs items={block.paragraphs} className="mt-8" />
+          <Paragraphs items={[block.lead]} className="mt-8" />
           <Reveal y={36}>
-            <MarketsFigure regions={block.markets} />
+            <MarketsFigure regions={block.regions} />
           </Reveal>
-          <Reveal as="ol" stagger={0.08} className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
-            {block.points.map((point, i) => (
+          <Reveal
+            as="ol"
+            stagger={0.08}
+            className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6"
+          >
+            {block.why.map((point, i) => (
               <li key={point.title} className="border-fg border-t pt-5">
                 <span className="label tnum text-accent">{pad(i)}</span>
                 <h3 className="display-tight text-fg mt-3 text-[clamp(1.25rem,1.9vw,1.6rem)] leading-tight">
@@ -577,14 +587,16 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
               {block.note}
             </Reveal>
           )}
-          {block.along && (
+          {block.outcomes && (
             <>
-              <Reveal className="label text-fg/60 mt-14">{block.along.label}</Reveal>
+              <Reveal className="label text-fg/60 mt-14">Along the way</Reveal>
               <Reveal as="ul" stagger={0.08} className="mt-4 grid gap-4 md:grid-cols-3">
-                {block.along.items.map((o) => (
+                {block.outcomes.map((o) => (
                   <li key={o.title} className="hairline rounded-[1rem] border p-5">
                     <h3 className="display-tight text-accent text-xl">{o.title}</h3>
-                    <p className="text-fg/75 mt-2 text-[0.95rem] leading-relaxed">{o.body}</p>
+                    <p className="text-fg/75 mt-2 text-[0.95rem] leading-relaxed">
+                      {o.body}
+                    </p>
                   </li>
                 ))}
               </Reveal>
@@ -631,9 +643,7 @@ export function BlockView({ block, tint }: { block: Block; tint: string }) {
                   >
                     {item.title}
                   </h3>
-                  <p className="text-fg/80 mt-4 leading-relaxed">
-                    {item.body}
-                  </p>
+                  <p className="text-fg/80 mt-4 leading-relaxed">{item.body}</p>
                 </div>
               </li>
             ))}
