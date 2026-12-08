@@ -838,8 +838,7 @@ export const projects: Project[] = [
         eyebrow: "10 · how success is measured",
         heading: "Success, measured against the brief",
         lead: "Completion rate, time to finish and drop-off would say whether the screens got better. The company didn't go self-service because onboarding felt clunky: it went self-service to free the sales team and open new countries. So that is what this work is measured against.",
-        // Which countries, and in what order, is unconfirmed: the case study
-        // gives only the counts (2 → 6, three in the pipeline).
+        // Countries and their order confirmed by the designer (December 2026).
         regions: {
           label: "Regions the company operates in",
           before: [

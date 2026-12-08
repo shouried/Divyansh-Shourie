@@ -129,8 +129,7 @@ app/globals.css         tokens, utilities (label, display, gutter), cursor,
   the company operates in (`regions-map.tsx`: on arrival the selection hops
   from country to country as each opens and the counter ticks with it; the
   markup is the final state) with why they are the measure. The countries
-  and their order are an assumption awaiting confirmation; the case study
-  only gives the counts. A `hardcall` heading runs to `30ch`.
+  and their order were confirmed by the designer. A `hardcall` heading runs to `30ch`.
 - Bloq's `launch` block is the Product Hunt call to action: a medal drawn in
   the pain-art style (the rank ticks down to #7 on arrival) beside Product
   Hunt's own featured badge, an `<img>` served by them with the live upvote
